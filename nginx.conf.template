@@ -1,0 +1,30 @@
+server {
+    listen 8080;
+    root /usr/share/nginx/html;
+    server_tokens off;
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml application/manifest+json;
+
+    # nginx drops these inside a location that adds headers of its own, so caching is set with "expires" there
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header Permissions-Policy "geolocation=(self), camera=(), microphone=()" always;
+    add_header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'" always;
+
+    location = /healthz { access_log off; return 200 "ok"; }
+
+    location /api/ {
+        proxy_pass ${API_UPSTREAM};
+        proxy_set_header Host $host;
+        # Same site for the browser, so the API's cross-origin check must not see a foreign origin.
+        # Safe because sign-in tokens travel in a header, never in a cookie.
+        proxy_set_header Origin "";
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+    # File names contain a hash, so they never change
+    location /assets/ { expires 1y; try_files $uri =404; }
+
+    # The page and the service worker are always checked for a new version
+    location / { expires -1; try_files $uri /index.html; }
+}

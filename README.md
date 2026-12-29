@@ -1,0 +1,91 @@
+# zoheret-web
+
+## Overview
+
+The web app of **זוהרת / Zoheret**: cleaning ladies offer their work, clients find them and send requests. It installs on a phone like an app (PWA). Hebrew is the main language (right to left), with Russian and English.
+
+## Tech stack
+
+React 19 · TypeScript · Vite · Material UI 7 (Google Material Design) · TanStack Query · React Router · i18next · Workbox service worker · Vitest · nginx
+
+## Project structure
+
+```
+src/
+  pages/        one file per screen, loaded on demand
+  components/   header, cards, pickers, illustrations
+  locales/      he.ts (the master), ru.ts, en.ts: a missing text is a compile error
+  api.ts        every backend call
+  auth.tsx      signed-in user
+  theme.tsx     colours, dark and light, right-to-left
+  sw.ts         offline screens and phone notifications
+  push.ts       turning phone notifications on and off
+scripts/make-icons.mjs   PNG icons from public/favicon.svg
+```
+
+## Screens
+
+| Path | Who | What |
+|---|---|---|
+| `/` | everyone | Welcome and how it works |
+| `/search` | everyone | Filters and results; sending a request needs an account |
+| `/register`, `/login` | everyone | |
+| `/profile` | signed in | All details, editable at any time; phone notifications |
+| `/calendar` | cleaner | Month view, visits, days off |
+| `/bookings` | signed in | Waiting, agreed, history; contacts and map after agreement |
+| `/notifications` | signed in | |
+
+## Architecture
+
+- **The header is always visible.** It becomes compact when scrolling down and full when scrolling up. Round buttons jump to the top and bottom.
+- **Search filters live in the address bar**, so they survive going back, sharing and signing in.
+- **New notifications** are checked every 20 seconds while the app is open; push covers the time when it is closed.
+- **Google Maps** uses the free embedded map without an API key. It is shown only to a cleaning lady who agreed.
+- **The token is kept in localStorage**, protected by a strict Content-Security-Policy in nginx.
+- **A city missing from the list** can be added in the city field. It then has the same name in all three languages.
+
+## API reference
+
+The app uses the [zoheret-api](../zoheret-api/README.md) endpoints; all calls are in `src/api.ts`. For example, `api.search()` calls `GET /api/v1/cleaners?city=ashdod` and receives `[{"cleaner": {...}, "pricePerHour": 60, "transportPrice": 20, "visitTotal": 200}]`.
+
+## Database
+
+None. The browser keeps the token, user, language and theme in localStorage.
+
+## Environment variables
+
+| Name | When | Default | Purpose |
+|---|---|---|---|
+| `VITE_API_URL` | build | empty (same address) | Only if the API has a different address; also allow it in the CSP in `nginx.conf.template` |
+| `API_UPSTREAM` | container | `http://host.docker.internal:8090` | Where nginx sends `/api` |
+
+## Running locally
+
+Start zoheret-api first, then:
+
+```powershell
+npm install
+npm run dev      # http://localhost:5175
+npm test
+npm run build    # also checks types
+```
+
+The service worker, and so phone notifications, exist in the production build only.
+
+## Docker
+
+`docker compose up -d --build` serves the production build at http://localhost:8091.
+
+## Kubernetes
+
+Set the image and host name in `k8s/web.yaml`, then `kubectl apply -f k8s/web.yaml`. HTTPS is required for notifications, location and installing. The manifests have not been run on a cluster yet.
+
+## Troubleshooting
+
+| Problem | Solution |
+|---|---|
+| "No connection to the server" | Start zoheret-api on port 8090 |
+| Old version after an update | Close and reopen the app; it updates itself |
+| No notification button on iPhone | Add the app to the Home Screen first |
+| "The server is not set up for phone notifications" | Set the VAPID keys in zoheret-api |
+| Port 5175 is busy | Stop the other program, or change it in `vite.config.ts` and the API's `CORS_ORIGINS` |

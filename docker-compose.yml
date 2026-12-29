@@ -1,0 +1,10 @@
+# Production build at http://localhost:8091 ; the API must be running on port 8090
+name: zoheret-web
+services:
+  web:
+    build: .
+    image: zoheret-web
+    environment:
+      API_UPSTREAM: ${API_UPSTREAM:-http://host.docker.internal:8090}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["8091:8080"]

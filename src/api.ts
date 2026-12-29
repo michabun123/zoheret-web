@@ -1,0 +1,76 @@
+import type { AppNotification, Booking, Calendar, City, CleanerProfile, CleanerProfileInput, ClientProfile, Role, SearchResult, Session, UiLang, User } from './types';
+
+const BASE = `${import.meta.env.VITE_API_URL ?? ''}/api/v1`;
+const TOKEN_KEY = 'zoheret.token';
+
+export class ApiError extends Error {
+  constructor(readonly status: number, readonly code: string) {
+    super(code);
+  }
+}
+
+export const token = {
+  get: () => localStorage.getItem(TOKEN_KEY),
+  set: (value: string) => localStorage.setItem(TOKEN_KEY, value),
+  clear: () => localStorage.removeItem(TOKEN_KEY),
+};
+
+let onSignedOut: () => void = () => {};
+export const setSignedOutHandler = (handler: () => void) => { onSignedOut = handler; };
+
+async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = {};
+  const saved = token.get();
+  if (saved && !path.startsWith('/auth/')) headers.Authorization = `Bearer ${saved}`;
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  let response: Response;
+  try {
+    response = await fetch(BASE + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  } catch {
+    throw new ApiError(0, 'OFFLINE');
+  }
+  const json = await response.json().catch(() => null);
+  if (!response.ok) {
+    if (response.status === 401 && headers.Authorization) onSignedOut();
+    throw new ApiError(response.status, json?.code ?? 'INTERNAL');
+  }
+  return json as T;
+}
+
+const read = <T>(path: string) => call<T>('GET', path);
+const write = async <T>(method: string, path: string, body?: unknown) =>
+  (await call<{ data: T }>(method, path, body)).data;
+
+export interface BookingInput {
+  cleanerId: string; cityCode: string; address: string; latitude: number | null; longitude: number | null;
+  startDate: string; startTime: string; durationMinutes: number; frequency: string; note: string;
+}
+
+export const api = {
+  register: (b: { role: Role; name: string; phone: string; whatsapp: string; password: string; uiLanguage: string }) =>
+    write<Session>('POST', '/auth/register', b),
+  login: (phone: string, password: string) => write<Session>('POST', '/auth/login', { phone, password }),
+  me: () => read<User>('/me'),
+  updateMe: (b: { name: string; whatsapp: string; uiLanguage: string }) => write<User>('PUT', '/me', b),
+  cleanerProfile: () => read<CleanerProfile>('/me/cleaner-profile'),
+  saveCleanerProfile: (b: CleanerProfileInput) => write<CleanerProfile>('PUT', '/me/cleaner-profile', b),
+  clientProfile: () => read<ClientProfile>('/me/client-profile'),
+  saveClientProfile: (b: ClientProfile) => write<ClientProfile>('PUT', '/me/client-profile', b),
+  calendar: (from: string, to: string) => read<Calendar>(`/me/calendar?from=${from}&to=${to}`),
+  setDayOff: (day: string, off: boolean) =>
+    off ? write<null>('POST', '/me/days-off', { day }) : write<null>('DELETE', `/me/days-off/${day}`),
+  cities: () => read<City[]>('/cities'),
+  addCity: (name: string) => write<City>('POST', '/cities', { name }),
+  search: (params: URLSearchParams) => read<SearchResult[]>(`/cleaners?${params}`),
+  bookings: () => read<Booking[]>('/bookings'),
+  book: (b: BookingInput) => write<Booking>('POST', '/bookings', b),
+  answer: (id: string, action: 'accept' | 'decline' | 'cancel') => write<Booking>('POST', `/bookings/${id}/${action}`),
+  notifications: () => read<AppNotification[]>('/notifications'),
+  unread: () => read<{ unread: number }>('/notifications/unread-count'),
+  readAll: () => write<null>('POST', '/notifications/read-all'),
+  pushConfig: () => read<{ enabled: boolean; publicKey: string | null }>('/push/config'),
+  pushSubscribe: (b: { endpoint: string; p256dh: string; auth: string }) => write<null>('POST', '/push/subscriptions', b),
+  pushUnsubscribe: (endpoint: string) => write<null>('POST', '/push/unsubscribe', { endpoint }),
+};
+
+export const toUpperLang = (lang: UiLang) => lang.toUpperCase() as Uppercase<UiLang>;
