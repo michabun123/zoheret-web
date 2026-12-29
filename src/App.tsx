@@ -24,7 +24,7 @@ function Private({ role, children }: { role?: Role; children: ReactNode }) {
   return children;
 }
 
-/** The app always opens on the sign-in page, unless the person is still signed in. */
+/** The app always opens on the sign-in page: the sign-in is forgotten when the app is closed. */
 function Entry() {
   return useAuth().user ? <HomePage /> : <Navigate to="/login" replace />;
 }

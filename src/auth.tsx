@@ -5,6 +5,7 @@ import { forgetPush } from './push';
 import type { Session, User } from './types';
 
 const USER_KEY = 'zoheret.user';
+const LAST_USER_KEY = 'zoheret.lastUser';
 
 interface Auth {
   user: User | null;
@@ -17,7 +18,7 @@ export const useAuth = () => useContext(AuthContext)!;
 
 function savedUser(): User | null {
   try {
-    return token.get() ? JSON.parse(localStorage.getItem(USER_KEY) ?? 'null') : null;
+    return token.get() ? JSON.parse(sessionStorage.getItem(USER_KEY) ?? 'null') : null;
   } catch {
     return null;
   }
@@ -28,12 +29,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queries = useQueryClient();
 
   const setUser = useCallback((next: User) => {
-    localStorage.setItem(USER_KEY, JSON.stringify(next));
+    sessionStorage.setItem(USER_KEY, JSON.stringify(next));
     setState(next);
   }, []);
   const clear = useCallback(() => {
     token.clear();
-    localStorage.removeItem(USER_KEY);
+    sessionStorage.removeItem(USER_KEY);
     setState(null);
     queries.clear();
   }, [queries]);
@@ -41,6 +42,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback((session: Session) => {
     queries.clear();
     token.set(session.token);
+    // Notifications keep coming while the app is closed, but not for someone else who used this device before
+    const last = localStorage.getItem(LAST_USER_KEY);
+    if (last && last !== session.user.id) void forgetPush().catch(() => {});
+    localStorage.setItem(LAST_USER_KEY, session.user.id);
     setUser(session.user);
   }, [queries, setUser]);
   const signOut = useCallback(async () => {

@@ -9,10 +9,14 @@ export class ApiError extends Error {
   }
 }
 
+// Session storage ends when the app is closed, so people sign in every time they open it.
+// Older versions stayed signed in: remove what they left behind.
+for (const key of [TOKEN_KEY, 'zoheret.user']) localStorage.removeItem(key);
+
 export const token = {
-  get: () => localStorage.getItem(TOKEN_KEY),
-  set: (value: string) => localStorage.setItem(TOKEN_KEY, value),
-  clear: () => localStorage.removeItem(TOKEN_KEY),
+  get: () => sessionStorage.getItem(TOKEN_KEY),
+  set: (value: string) => sessionStorage.setItem(TOKEN_KEY, value),
+  clear: () => sessionStorage.removeItem(TOKEN_KEY),
 };
 
 let onSignedOut: () => void = () => {};
