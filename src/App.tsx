@@ -42,8 +42,8 @@ export default function App() {
       <Suspense fallback={<Loading />}><Routes>
         <Route path="/" element={<Entry />} />
         <Route path="/search" element={<SearchPage />} />
-        <Route path="/login" element={<AuthPage key="login" mode="login" />} />
-        <Route path="/register" element={<AuthPage key="register" mode="register" />} />
+        <Route path="/login" element={<AuthPage key="enter" mode="enter" />} />
+        <Route path="/register" element={<AuthPage key="enter" mode="enter" />} />
         <Route path="/forgot" element={<AuthPage key="forgot" mode="forgot" />} />
         <Route path="/profile" element={<Private><ProfilePage /></Private>} />
         <Route path="/calendar" element={<Private role="CLEANER"><CalendarPage /></Private>} />

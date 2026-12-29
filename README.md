@@ -34,8 +34,7 @@ scripts/make-icons.mjs   makes all icons and page pictures from art/: npm run ic
 |---|---|---|
 | `/` | signed in | Shortcuts and how it works. Everyone else is sent to `/login`, the first screen of the app |
 | `/search` | everyone | Filters and results; sending a request needs an account |
-| `/register` | everyone | Only phone and password, then the code sent to the phone. The name follows on the profile page, which opens next. Passwords need 8 characters, or 4 in SMS test mode |
-| `/login` | everyone | Phone and password, no code |
+| `/login`, `/register` | everyone | One page: choose client or cleaning lady, then phone and password. A known number signs in; a new number gets a code and an account, and the profile page opens next. Passwords need 8 characters, or 4 in SMS test mode |
 | `/forgot` | everyone | Code to the phone and a new password |
 | `/profile` | signed in | All details, editable at any time; phone notifications |
 | `/calendar` | cleaner | Month view, visits, days off |
@@ -45,6 +44,7 @@ scripts/make-icons.mjs   makes all icons and page pictures from art/: npm run ic
 ## Architecture
 
 - **The header is always visible.** It becomes compact when scrolling down and full when scrolling up. It is fixed over a space of constant height, so the page does not move when the header shrinks. On small screens the motto has its own line. Round buttons jump to the top and bottom.
+- **Signing in and registering are one step.** The page first tries to sign in. If that fails it asks for a registration code, which the server refuses for a registered number: then the password was wrong. The chosen role matters only for a new number.
 - **Phone codes**: phones that support it suggest the code from the SMS by themselves. A new code can be requested after a minute. When the server is in SMS test mode, the code is shown on the screen.
 - **Search filters live in the address bar**, so they survive going back, sharing and signing in.
 - **New notifications** are checked every 20 seconds while the app is open; push covers the time when it is closed.
