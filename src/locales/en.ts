@@ -1,7 +1,7 @@
 import type { Texts } from './he';
 
 export const en: Texts = {
-  brand: 'Zoheret', tagline: 'Your home shines, and so do you',
+  brand: 'Zoheret', tagline: 'A sparkling home starts with the right match.',
   nav: { home: 'Home', search: 'Search', bookings: 'Bookings', requests: 'Requests', calendar: 'Calendar', profile: 'My profile', profileShort: 'Profile', notifications: 'Notifications', login: 'Sign in', logout: 'Sign out', register: 'Sign up', language: 'Language', dark: 'Dark theme', light: 'Light theme', up: 'Up', down: 'Down' },
   common: { save: 'Save', saved: 'Saved', cancel: 'Cancel', close: 'Close', remove: 'Remove', retry: 'Try again', any: 'Any', hours: '{{n}} h', perHour: 'per hour', transport: 'travel', noTransport: 'no travel fee', optional: 'optional', increase: 'More', decrease: 'Less', from: 'From', to: 'To', phone: 'Phone', whatsapp: 'WhatsApp', name: 'Name', password: 'Password', city: 'City', address: 'Address', date: 'Date', time: 'Time', duration: 'Duration', frequency: 'How often', languages: 'Languages', notFound: 'Page not found' },
   home: {

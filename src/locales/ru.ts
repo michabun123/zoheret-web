@@ -1,7 +1,7 @@
 import type { Texts } from './he';
 
 export const ru: Texts = {
-  brand: 'Зоэрет', tagline: 'Дом сияет, и вы тоже',
+  brand: 'Зоэрет', tagline: 'Чистый дом начинается с правильного выбора',
   nav: { home: 'Главная', search: 'Поиск', bookings: 'Заказы', requests: 'Запросы', calendar: 'Календарь', profile: 'Мой профиль', profileShort: 'Профиль', notifications: 'Уведомления', login: 'Войти', logout: 'Выйти', register: 'Регистрация', language: 'Язык', dark: 'Тёмная тема', light: 'Светлая тема', up: 'Наверх', down: 'Вниз' },
   common: { save: 'Сохранить', saved: 'Сохранено', cancel: 'Отмена', close: 'Закрыть', remove: 'Убрать', retry: 'Повторить', any: 'Неважно', hours: '{{n}} ч', perHour: 'в час', transport: 'дорога', noTransport: 'дорога бесплатно', optional: 'необязательно', increase: 'Больше', decrease: 'Меньше', from: 'С', to: 'До', phone: 'Телефон', whatsapp: 'WhatsApp', name: 'Имя', password: 'Пароль', city: 'Город', address: 'Адрес', date: 'Дата', time: 'Время', duration: 'Длительность', frequency: 'Как часто', languages: 'Языки', notFound: 'Страница не найдена' },
   home: {

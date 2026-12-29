@@ -1,5 +1,5 @@
 export const he = {
-  brand: 'זוהרת', tagline: 'הבית מבריק, ואת זוהרת',
+  brand: 'זוהרת', tagline: 'בית נקי מתחיל בחיבור נכון',
   nav: { home: 'בית', search: 'חיפוש', bookings: 'הזמנות', requests: 'בקשות', calendar: 'יומן', profile: 'הפרופיל שלי', profileShort: 'פרופיל', notifications: 'התראות', login: 'כניסה', logout: 'יציאה', register: 'הרשמה', language: 'שפה', dark: 'מצב כהה', light: 'מצב בהיר', up: 'למעלה', down: 'למטה' },
   common: { save: 'שמירה', saved: 'נשמר', cancel: 'ביטול', close: 'סגירה', remove: 'הסרה', retry: 'לנסות שוב', any: 'לא משנה', hours: '{{n}} שעות', perHour: 'לשעה', transport: 'נסיעות', noTransport: 'ללא תוספת נסיעות', optional: 'לא חובה', increase: 'להוסיף', decrease: 'להפחית', from: 'משעה', to: 'עד שעה', phone: 'טלפון', whatsapp: 'וואטסאפ', name: 'שם', password: 'סיסמה', city: 'עיר', address: 'כתובת', date: 'תאריך', time: 'שעה', duration: 'משך', frequency: 'תדירות', languages: 'שפות', notFound: 'הדף לא נמצא' },
   home: {

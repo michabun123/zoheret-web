@@ -2,7 +2,11 @@
 
 ## Overview
 
-The web app of **זוהרת / Zoheret**: cleaning ladies offer their work, clients find them and send requests. It installs on a phone like an app (PWA). Hebrew is the main language (right to left), with Russian and English.
+The web app of **זוהרת / Zoheret**: cleaning ladies offer their work, clients find them and send requests. It installs on a phone like an app (PWA). Hebrew is the main language (right to left), with Russian and English. The motto under the logo is `tagline` in the three `src/locales` files.
+
+> בית נקי מתחיל בחיבור נכון
+> · Чистый дом начинается с правильного выбора
+> · A sparkling home starts with the right match.
 
 ## Tech stack
 
@@ -37,7 +41,7 @@ scripts/make-icons.mjs   PNG icons from public/favicon.svg
 
 ## Architecture
 
-- **The header is always visible.** It becomes compact when scrolling down and full when scrolling up. Round buttons jump to the top and bottom.
+- **The header is always visible.** It becomes compact when scrolling down and full when scrolling up. It is fixed over a space of constant height, so the page does not move when the header shrinks. On small screens the motto has its own line. Round buttons jump to the top and bottom.
 - **Search filters live in the address bar**, so they survive going back, sharing and signing in.
 - **New notifications** are checked every 20 seconds while the app is open; push covers the time when it is closed.
 - **Google Maps** uses the free embedded map without an API key. It is shown only to a cleaning lady who agreed.

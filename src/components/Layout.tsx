@@ -78,6 +78,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const lang = useLang();
   const theme = useTheme();
   const wide = useMediaQuery(theme.breakpoints.up('md'));
+  const roomy = useMediaQuery(theme.breakpoints.up('lg'));
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const unread = useUnread();
@@ -108,7 +109,9 @@ export function Layout({ children }: { children: ReactNode }) {
 
   return (
     <Box sx={{ minHeight: '100dvh', pb: { xs: 'calc(88px + env(safe-area-inset-bottom))', md: 6 } }}>
-      <AppBar position="sticky" color="transparent" elevation={0} sx={{
+      {/* Constant space for the fixed header: the page must not move when the header shrinks, or the scroll logic reacts to itself */}
+      <Box aria-hidden sx={{ height: `calc(${roomy ? 77 : 95}px + env(safe-area-inset-top))` }} />
+      <AppBar position="fixed" color="transparent" elevation={0} sx={{
         backdropFilter: 'blur(14px)', bgcolor: (th) => alpha(th.palette.background.paper, 0.86), borderBottom: 1, borderColor: 'divider', color: 'text.primary',
         boxShadow: compact ? '0 4px 18px rgba(0,30,60,.12)' : 'none', transition: 'box-shadow .25s', pt: 'env(safe-area-inset-top)',
       }}>
@@ -117,8 +120,8 @@ export function Layout({ children }: { children: ReactNode }) {
             <Stack component={Link} to="/" direction="row" spacing={1.25} sx={{ alignItems: 'center', color: 'inherit', textDecoration: 'none', flex: { xs: 1, md: 'none' }, minWidth: 0 }}>
               <Box sx={{ transform: compact ? 'scale(.8)' : 'none', transition: 'transform .28s' }}><Logo size={44} /></Box>
               <Box sx={{ minWidth: 0 }}>
-                <Typography sx={{ fontWeight: 700, fontSize: '1.3rem', lineHeight: 1.2 }}>{t('brand')}</Typography>
-                <Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block', overflow: 'hidden', maxHeight: compact ? 0 : 20, opacity: compact ? 0 : 1, transition: 'all .28s' }}>{t('tagline')}</Typography>
+                <Typography sx={{ fontWeight: 700, fontSize: 'clamp(1.05rem, 5.3vw, 1.3rem)', lineHeight: 1.2 }}>{t('brand')}</Typography>
+                {roomy && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', overflow: 'hidden', lineHeight: 1.25, maxWidth: 240, textWrap: 'balance', maxHeight: compact ? 0 : 32, opacity: compact ? 0 : 1, transition: 'all .28s' }}>{t('tagline')}</Typography>}
               </Box>
             </Stack>
             {wide && (
@@ -148,6 +151,8 @@ export function Layout({ children }: { children: ReactNode }) {
               </>
             )}
           </Stack>
+          {/* The motto is too long to sit beside the buttons on small screens, so it gets its own line there */}
+          {!roomy && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', overflow: 'hidden', lineHeight: '18px', mt: compact ? 0 : -0.75, height: compact ? 0 : 24, opacity: compact ? 0 : 1, transition: 'all .28s cubic-bezier(.2,0,0,1)' }}>{t('tagline')}</Typography>}
         </Container>
       </AppBar>
 
