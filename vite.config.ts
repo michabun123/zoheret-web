@@ -11,8 +11,8 @@ export default defineConfig({
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.ts',
-      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      injectManifest: { globPatterns: ['**/*.{js,css,html,png,webp,woff2}'] },
+      includeAssets: ['favicon.png', 'apple-touch-icon.png'],
       manifest: {
         id: '/',
         name: 'להזמין ניקיון – מנקות עצמאיות ולקוחות',

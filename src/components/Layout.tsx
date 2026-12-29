@@ -118,7 +118,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <Container maxWidth="lg">
           <Stack direction="row" spacing={{ xs: 0.25, sm: 1 }} sx={{ alignItems: 'center', height: compact ? 54 : 76, transition: 'height .28s cubic-bezier(.2,0,0,1)' }}>
             <Stack component={Link} to="/" direction="row" spacing={{ xs: 0.75, sm: 1.25 }} sx={{ alignItems: 'center', color: 'inherit', textDecoration: 'none', flex: { xs: 1, md: 'none' }, minWidth: 0 }}>
-              <Box sx={{ transform: compact ? 'scale(.8)' : 'none', transition: 'transform .28s' }}><Logo size={44} /></Box>
+              <Box sx={{ transform: compact ? 'scale(.8)' : 'none', transition: 'transform .28s' }}><Logo height={wide ? 66 : 54} /></Box>
               <Box sx={{ minWidth: 0 }}>
                 <Typography sx={{ fontWeight: 700, fontSize: 'clamp(.9rem, calc(9vw - 14.4px), 1.3rem)', lineHeight: 1.12, maxWidth: { md: 110, lg: 'none' }, textWrap: 'balance' }}>{t('brand')}</Typography>
                 {roomy && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', overflow: 'hidden', lineHeight: 1.25, maxWidth: 240, textWrap: 'balance', maxHeight: compact ? 0 : 32, opacity: compact ? 0 : 1, transition: 'all .28s' }}>{t('tagline')}</Typography>}

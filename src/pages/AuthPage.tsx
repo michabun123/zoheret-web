@@ -1,5 +1,3 @@
-import CleaningServicesRoundedIcon from '@mui/icons-material/CleaningServicesRounded';
-import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
 import VisibilityOffRoundedIcon from '@mui/icons-material/VisibilityOffRounded';
 import VisibilityRoundedIcon from '@mui/icons-material/VisibilityRounded';
 import { Alert, Box, Button, Card, Checkbox, Collapse, FormControlLabel, IconButton, InputAdornment, Link as MuiLink, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
@@ -9,6 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, toUpperLang, type SentCode } from '../api';
 import { useAuth } from '../auth';
+import cleanerPicture from '../assets/cleaner.webp';
+import clientPicture from '../assets/client.webp';
 import { Logo } from '../components/Brand';
 import { useErrorText } from '../components/Toast';
 import { safeNext } from '../format';
@@ -88,9 +88,9 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' | 'forgot' }) {
         {registering && (
           <>
             <ToggleButtonGroup exclusive fullWidth color="primary" value={role} onChange={(_, v) => v && setRole(v)}>
-              {([['CLIENT', <HomeRoundedIcon key="i" />, 'auth.iAmClient'], ['CLEANER', <CleaningServicesRoundedIcon key="i" />, 'auth.iAmCleaner']] as const).map(([r, icon, label]) => (
+              {([['CLIENT', clientPicture, 'auth.iAmClient'], ['CLEANER', cleanerPicture, 'auth.iAmCleaner']] as const).map(([r, picture, label]) => (
                 <ToggleButton key={r} value={r} sx={{ flexDirection: 'column', py: 1.5 }}>
-                  {icon}
+                  <img src={picture} height={112} alt="" style={{ marginBottom: 8, maxWidth: '100%', objectFit: 'contain' }} />
                   <Typography sx={{ fontWeight: 600 }}>{t(label)}</Typography>
                   <Typography variant="caption">{t(`${label}Hint`)}</Typography>
                 </ToggleButton>
@@ -124,7 +124,7 @@ function AuthCard({ title, onSubmit, children }: { title: string; onSubmit: (e: 
   return (
     <Card sx={{ maxWidth: 480, mx: 'auto', p: { xs: 2.5, sm: 4 } }}>
       <Stack spacing={1.5} sx={{ alignItems: 'center', mb: 3 }}>
-        <Logo size={64} />
+        <Logo height={132} />
         <Typography variant="h5" component="h1">{title}</Typography>
       </Stack>
       <Stack component="form" spacing={2.25} onSubmit={onSubmit}>{children}</Stack>

@@ -1,4 +1,5 @@
 import { Box, keyframes, useTheme } from '@mui/material';
+import logo from '../assets/logo.webp';
 
 const twinkle = keyframes`0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.72);opacity:.65}`;
 const rise = keyframes`0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-120px);opacity:0}`;
@@ -7,7 +8,8 @@ const star = (x: number, y: number, r: number) => {
   return `M${x} ${y - r}C${x + k} ${y - k} ${x + k} ${y - k} ${x + r} ${y}C${x + k} ${y + k} ${x + k} ${y + k} ${x} ${y + r}C${x - k} ${y + k} ${x - k} ${y + k} ${x - r} ${y}C${x - k} ${y - k} ${x - k} ${y - k} ${x} ${y - r}Z`;
 };
 
-export const Logo = ({ size = 40 }: { size?: number }) => <img src="/favicon.svg" width={size} height={size} alt="" style={{ display: 'block' }} />;
+/** The words in the logo are the Hebrew app name, so the name is always written next to it as well. */
+export const Logo = ({ height }: { height: number }) => <img src={logo} height={height} width={Math.round(height * 0.919)} alt="" style={{ display: 'block' }} />;
 
 /** Small sparkle and bubbles for empty screens. */
 export function SparkleMark({ size }: { size: number }) {

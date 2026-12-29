@@ -24,7 +24,8 @@ src/
   theme.tsx     colours, dark and light, right-to-left
   sw.ts         offline screens and phone notifications
   push.ts       turning phone notifications on and off
-scripts/make-icons.mjs   PNG icons from public/favicon.svg
+art/                     original pictures: logo, client, search
+scripts/make-icons.mjs   makes all icons and page pictures from art/: npm run icons
 ```
 
 ## Screens
@@ -49,6 +50,7 @@ scripts/make-icons.mjs   PNG icons from public/favicon.svg
 - **New notifications** are checked every 20 seconds while the app is open; push covers the time when it is closed.
 - **Google Maps** uses the free embedded map without an API key. It is shown only to a cleaning lady who agreed.
 - **The token is kept in localStorage**, protected by a strict Content-Security-Policy in nginx.
+- **Pictures** in `src/assets` and `public` are made from `art/`, so change the original and run `npm run icons`. The search picture has Hebrew words, so Russian and English get a version without them. The cleaning lady at registration is cut from the search picture.
 - **Flags** beside languages are drawn in `components/Flag.tsx`, because Windows shows flag emojis as letters. English uses the British flag; Yiddish shows letters, as it belongs to no country.
 - **A city missing from the list** can be added in the city field. It then has the same name in all three languages.
 

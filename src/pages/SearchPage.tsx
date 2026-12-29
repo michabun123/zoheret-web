@@ -1,6 +1,5 @@
 import AutorenewRoundedIcon from '@mui/icons-material/AutorenewRounded';
 import EventRoundedIcon from '@mui/icons-material/EventRounded';
-import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import SendRoundedIcon from '@mui/icons-material/SendRounded';
 import { Avatar, Box, Button, Card, Chip, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers';
@@ -10,10 +9,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
+import pictureHe from '../assets/search-he.webp';
+import picture from '../assets/search.webp';
 import { useAuth } from '../auth';
 import { CityPicker, useCities } from '../components/cities';
 import { DURATIONS, RequestDialog, type Wanted } from '../components/RequestDialog';
-import { EmptyState, LanguageList, LanguagePicker, LoadError, Loading, PageTitle, TimeSelect } from '../components/ui';
+import { EmptyState, LanguageList, LanguagePicker, LoadError, Loading, TimeSelect } from '../components/ui';
 import { ISO, money, nextWeekday, timeOptions } from '../format';
 import { useLang } from '../i18n';
 import { DAYS, FREQUENCIES, LANGUAGES, type Frequency, type Language, type SearchResult } from '../types';
@@ -82,6 +83,7 @@ function ResultCard({ result, city, duration, onRequest }: { result: SearchResul
 
 export function SearchPage() {
   const { t } = useTranslation();
+  const lang = useLang();
   const { user } = useAuth();
   const navigate = useNavigate();
   const { nameOf } = useCities();
@@ -117,7 +119,10 @@ export function SearchPage() {
 
   return (
     <>
-      <PageTitle icon={<SearchRoundedIcon />} title={t('search.title')} />
+      <Stack direction="row" spacing={{ xs: 2, sm: 3 }} sx={{ alignItems: 'center', mb: 3 }}>
+        <Box component="img" src={lang === 'he' ? pictureHe : picture} alt="" sx={{ height: { xs: 150, sm: 190 }, flex: 'none' }} />
+        <Typography variant="h4" component="h1" sx={{ fontWeight: 600, fontSize: { xs: '1.6rem', sm: '2.2rem' }, textWrap: 'balance' }}>{t('search.title')}</Typography>
+      </Stack>
       <Card sx={{ p: { xs: 2, sm: 3 }, mb: 3 }}>
         <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr 1fr', md: '1.5fr 1fr 1fr 1fr' }, '& > :first-of-type': { gridColumn: { xs: '1 / -1', md: 'auto' } } }}>
           <CityPicker label={t('common.city')} value={wanted.city} onChange={(c) => set({ city: c ?? '' })} />
