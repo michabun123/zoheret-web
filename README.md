@@ -32,7 +32,7 @@ scripts/make-icons.mjs   makes all icons and page pictures from art/: npm run ic
 
 | Path | Who | What |
 |---|---|---|
-| `/` | everyone | New people choose "I am a client" or "I clean", which opens registration; signed-in people see their shortcuts. Below: how it works |
+| `/` | signed in | Shortcuts and how it works. Everyone else is sent to `/login`, the first screen of the app |
 | `/search` | everyone | Filters and results; sending a request needs an account |
 | `/register` | everyone | Only phone and password, then the code sent to the phone. The name follows on the profile page, which opens next. Passwords need 8 characters, or 4 in SMS test mode |
 | `/login` | everyone | Phone and password, no code |

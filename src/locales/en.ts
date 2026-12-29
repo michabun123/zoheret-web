@@ -5,7 +5,6 @@ export const en: Texts = {
   nav: { home: 'Home', search: 'Search', bookings: 'Bookings', requests: 'Requests', calendar: 'Calendar', profile: 'My profile', profileShort: 'Profile', notifications: 'Notifications', login: 'Sign in', logout: 'Sign out', register: 'Sign up', language: 'Language', dark: 'Dark theme', light: 'Light theme', up: 'Up', down: 'Down' },
   common: { save: 'Save', saved: 'Saved', cancel: 'Cancel', close: 'Close', remove: 'Remove', retry: 'Try again', any: 'Any', hours: '{{n}} h', perHour: 'per hour', transport: 'travel', noTransport: 'no travel fee', optional: 'optional', increase: 'More', decrease: 'Less', from: 'From', to: 'To', phone: 'Phone', whatsapp: 'WhatsApp', name: 'Name', password: 'Password', city: 'City', address: 'Address', date: 'Date', time: 'Time', duration: 'Duration', frequency: 'How often', languages: 'Languages', notFound: 'Page not found' },
   home: {
-    who: 'Sign up in a minute. Who are you?', browse: 'Look around first, without signing up',
     title: 'A cleaning lady who fits your home', subtitle: 'Choose a city, time and frequency, see the price up front and send a request straight to her. No middleman.',
     find: 'Find a cleaning lady', how: 'How it works',
     clientTab: 'For clients', cleanerTab: 'For cleaning ladies',

@@ -5,7 +5,6 @@ export const ru: Texts = {
   nav: { home: 'Главная', search: 'Поиск', bookings: 'Заказы', requests: 'Запросы', calendar: 'Календарь', profile: 'Мой профиль', profileShort: 'Профиль', notifications: 'Уведомления', login: 'Войти', logout: 'Выйти', register: 'Регистрация', language: 'Язык', dark: 'Тёмная тема', light: 'Светлая тема', up: 'Наверх', down: 'Вниз' },
   common: { save: 'Сохранить', saved: 'Сохранено', cancel: 'Отмена', close: 'Закрыть', remove: 'Убрать', retry: 'Повторить', any: 'Неважно', hours: '{{n}} ч', perHour: 'в час', transport: 'дорога', noTransport: 'дорога бесплатно', optional: 'необязательно', increase: 'Больше', decrease: 'Меньше', from: 'С', to: 'До', phone: 'Телефон', whatsapp: 'WhatsApp', name: 'Имя', password: 'Пароль', city: 'Город', address: 'Адрес', date: 'Дата', time: 'Время', duration: 'Длительность', frequency: 'Как часто', languages: 'Языки', notFound: 'Страница не найдена' },
   home: {
-    who: 'Регистрация за минуту. Кто вы?', browse: 'Сначала посмотреть, без регистрации',
     title: 'Помощница по дому, которая вам подходит', subtitle: 'Выберите город, время и частоту, сразу увидьте цену и отправьте запрос напрямую. Без посредников.',
     find: 'Найти помощницу', how: 'Как это работает',
     clientTab: 'Клиентам', cleanerTab: 'Помощницам',

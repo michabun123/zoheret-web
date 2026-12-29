@@ -24,6 +24,11 @@ function Private({ role, children }: { role?: Role; children: ReactNode }) {
   return children;
 }
 
+/** The app always opens on the sign-in page, unless the person is still signed in. */
+function Entry() {
+  return useAuth().user ? <HomePage /> : <Navigate to="/login" replace />;
+}
+
 function NotFound() {
   const { t } = useTranslation();
   return <EmptyState title={t('common.notFound')} action={<Button component={Link} to="/" variant="contained">{t('nav.home')}</Button>} />;
@@ -35,7 +40,7 @@ export default function App() {
   return (
     <Layout>
       <Suspense fallback={<Loading />}><Routes>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={<Entry />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/login" element={<AuthPage key="login" mode="login" />} />
         <Route path="/register" element={<AuthPage key="register" mode="register" />} />
