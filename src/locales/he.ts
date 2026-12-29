@@ -11,7 +11,7 @@ export const he = {
     privacyT: 'הטלפון נשאר פרטי', privacy: 'מספרים וכתובות נחשפים רק אחרי הסכמה', priceT: 'המחיר ידוע מראש', price: 'לשעה ולנסיעות, לפי עיר', langT: 'מדברים בשפה שלך', lang: 'שמונה שפות לבחירה',
   },
   auth: {
-    enterTitle: 'כניסה והרשמה', enterHint: 'בוחרים מי את/ה וממלאים טלפון וסיסמה. מספר חדש? ניצור חשבון.', chooseRole: 'קודם בוחרים: לקוח/ה או מנקה', newHere: 'נעים להכיר! מה הקוד?', submitEnter: 'המשך', back: 'חזרה',
+    enterTitle: 'כניסה והרשמה', enterHint: 'ממלאים טלפון וסיסמה. מספר חדש? נמשיך להרשמה.', newHint: 'פעם ראשונה? בוחרים מי את/ה וסיסמה. כבר נרשמת? מספיקים טלפון וסיסמה.', repeatPassword: 'הסיסמה שוב', newHere: 'נעים להכיר! מה הקוד?', submitEnter: 'המשך', back: 'חזרה',
     iAmCleaner: 'אני מנקה', iAmCleanerHint: 'לקבל עבודות', iAmClient: 'אני לקוח/ה', iAmClientHint: 'למצוא מנקה',
     passwordHint: 'לפחות 8 תווים', passwordHintTest: 'מצב בדיקה: מספיקים 4 תווים, למשל demo', phoneHint: 'מספר ישראלי, למשל 050-1234567', showPassword: 'להציג סיסמה', forgot: 'שכחת סיסמה?', forgotTitle: 'בחירת סיסמה חדשה', forgotHint: 'נשלח קוד לטלפון, ואז אפשר לבחור סיסמה חדשה.', sendCode: 'לשלוח לי קוד', newPassword: 'סיסמה חדשה', codeTitle: 'מה הקוד?', codeSms: 'שלחנו קוד בהודעה למספר', codeCall: 'תגיע שיחה עם קוד למספר', codeLabel: 'קוד בן 6 ספרות', codeValid: 'הקוד בתוקף {{n}} דקות', resend: 'לשלוח קוד חדש', resendIn: 'קוד חדש בעוד {{n}} שניות', confirm: 'אישור', savePassword: 'לשמור ולהיכנס', testMode: 'מצב בדיקה: לא נשלחה הודעה. הקוד הוא',
   },
@@ -46,7 +46,9 @@ export const he = {
   notif: { title: 'התראות', empty: 'אין התראות עדיין', NEW_REQUEST: 'בקשה חדשה מחכה לתשובה שלך', REQUEST_ACCEPTED: 'הבקשה אושרה, אפשר ליצור קשר', REQUEST_DECLINED: 'הבקשה לא אושרה, אפשר לחפש מישהי אחרת', BOOKING_CANCELLED: 'ניקיון או בקשה בוטלו', fresh: 'יש עדכון חדש', open: 'לפתוח' },
   error: {
     PHONE_NOT_SUPPORTED: 'אפשר להירשם רק עם מספר ישראלי', PHONE_UNKNOWN: 'המספר הזה לא רשום', CODE_WRONG: 'הקוד לא נכון או שפג תוקפו', CODE_LOCKED: 'יותר מדי קודים שגויים. צריך לבקש קוד חדש', SMS_UNAVAILABLE: 'אי אפשר לשלוח או לבדוק קוד כרגע. כדאי לנסות עוד מעט',
-    WRONG_PASSWORD: 'המספר הזה כבר רשום, אבל הסיסמה לא נכונה',
+    WRONG_PASSWORD: 'הסיסמה לא נכונה',
+    PASSWORDS_DIFFER: 'שתי הסיסמאות לא זהות',
+    ROLE_MISSING: 'קודם בוחרים: לקוח/ה או מנקה',
     NAME_MISSING: 'קודם צריך למלא שם בפרופיל',
     VALIDATION: 'חלק מהפרטים לא תקינים', PHONE_INVALID: 'מספר הטלפון לא תקין', CITY_UNKNOWN: 'העיר לא מוכרת', DATE_IN_PAST: 'התאריך או השעה כבר עברו', BAD_CREDENTIALS: 'הטלפון או הסיסמה לא נכונים', UNAUTHORIZED: 'צריך להיכנס מחדש', FORBIDDEN: 'הפעולה לא זמינה בחשבון הזה', NOT_FOUND: 'לא נמצא', PHONE_TAKEN: 'המספר כבר רשום. אפשר להיכנס', CLEANER_UNAVAILABLE: 'היא כבר לא פנויה בזמן הזה', DUPLICATE_REQUEST: 'כבר שלחת את הבקשה הזאת', TOO_MANY_PENDING: 'יש יותר מדי בקשות ממתינות. כדאי לחכות לתשובה או לבטל אחת', STATUS_CHANGED: 'הבקשה כבר השתנתה', TIME_CONFLICT: 'כבר אישרת ניקיון אחר בזמן הזה', RATE_LIMITED: 'יותר מדי ניסיונות. כדאי לחכות קצת', INTERNAL: 'משהו השתבש. אפשר לנסות שוב', OFFLINE: 'אין חיבור לשרת',
   },

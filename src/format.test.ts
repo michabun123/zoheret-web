@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 import { describe, expect, it } from 'vitest';
-import { endTime, ISO, monthGrid, nextWeekday, safeNext, timeOptions } from './format';
+import { endTime, ISO, isWholePhone, monthGrid, nextWeekday, phoneDigits, safeNext, timeOptions } from './format';
 
 describe('dates and times', () => {
   it('covers a month with whole weeks starting on Sunday', () => {
@@ -27,5 +27,15 @@ describe('safeNext', () => {
     for (const bad of [null, '', 'https://evil.example', '//evil.example', '/\\evil.example', 'javascript:alert(1)']) {
       expect(safeNext(bad)).toBeNull();
     }
+  });
+});
+
+describe('phones', () => {
+  it('reads every spelling of a number the same way', () => {
+    for (const phone of ['050-1234567', '+972 50-123-4567', '0501234567']) expect(phoneDigits(phone)).toBe('0501234567');
+  });
+  it('knows when a number is complete', () => {
+    expect(['0501234567', '086123456'].every(isWholePhone)).toBe(true);
+    expect(['050123456', '05012345678', '1234567890', ''].some(isWholePhone)).toBe(false);
   });
 });

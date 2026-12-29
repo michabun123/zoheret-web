@@ -13,7 +13,7 @@ export const en: Texts = {
     privacyT: 'Phones stay private', privacy: 'Numbers and addresses open only after a yes', priceT: 'Prices known up front', price: 'Per hour and for travel, city by city', langT: 'They speak your language', lang: 'Eight languages to choose from',
   },
   auth: {
-    enterTitle: 'Sign in or register', enterHint: 'Choose who you are and enter your phone and password. New number? We will create your account.', chooseRole: 'First choose: client or cleaning lady', newHere: 'Nice to meet you! Enter the code', submitEnter: 'Continue', back: 'Back',
+    enterTitle: 'Sign in or register', enterHint: 'Enter your phone and password. New number? We will continue to registration.', newHint: 'First time here? Choose who you are and a password. Already registered? Your phone and password are enough.', repeatPassword: 'Password again', newHere: 'Nice to meet you! Enter the code', submitEnter: 'Continue', back: 'Back',
     iAmCleaner: 'I clean', iAmCleanerHint: 'Get work', iAmClient: 'I am a client', iAmClientHint: 'Find a cleaning lady',
     passwordHint: 'At least 8 characters', passwordHintTest: 'Test mode: 4 characters are enough, for example demo', phoneHint: 'An Israeli number, for example 050-1234567', showPassword: 'Show password', forgot: 'Forgot your password?', forgotTitle: 'Choose a new password', forgotHint: 'We will send a code to your phone, then you can choose a new password.', sendCode: 'Send me a code', newPassword: 'New password', codeTitle: 'Enter the code', codeSms: 'We sent a code by SMS to', codeCall: 'We will call and read the code to', codeLabel: '6-digit code', codeValid: 'The code works for {{n}} minutes', resend: 'Send a new code', resendIn: 'New code in {{n}} s', confirm: 'Confirm', savePassword: 'Save and sign in', testMode: 'Test mode: no message was sent. The code is',
   },
@@ -48,7 +48,9 @@ export const en: Texts = {
   notif: { title: 'Notifications', empty: 'No notifications yet', NEW_REQUEST: 'A new request is waiting for your answer', REQUEST_ACCEPTED: 'Your request was accepted, you can get in touch', REQUEST_DECLINED: 'Your request was declined, you can look for someone else', BOOKING_CANCELLED: 'A cleaning or request was cancelled', fresh: 'There is news', open: 'Open' },
   error: {
     PHONE_NOT_SUPPORTED: 'Only Israeli phone numbers can be used', PHONE_UNKNOWN: 'This number is not registered', CODE_WRONG: 'The code is wrong or has expired', CODE_LOCKED: 'Too many wrong codes. Ask for a new one', SMS_UNAVAILABLE: 'Codes cannot be sent or checked right now. Please try a little later',
-    WRONG_PASSWORD: 'This number is already registered, but the password is wrong',
+    WRONG_PASSWORD: 'Wrong password',
+    PASSWORDS_DIFFER: 'The two passwords are different',
+    ROLE_MISSING: 'First choose: client or cleaning lady',
     NAME_MISSING: 'Please fill in your name in the profile first',
     VALIDATION: 'Some details are not valid', PHONE_INVALID: 'The phone number is not valid', CITY_UNKNOWN: 'Unknown city', DATE_IN_PAST: 'This date or time has passed', BAD_CREDENTIALS: 'Wrong phone number or password', UNAUTHORIZED: 'Please sign in again', FORBIDDEN: 'This is not available for your account', NOT_FOUND: 'Not found', PHONE_TAKEN: 'This number is already registered. Try signing in', CLEANER_UNAVAILABLE: 'She is no longer free at this time', DUPLICATE_REQUEST: 'You already sent this request', TOO_MANY_PENDING: 'Too many requests are waiting. Wait for an answer or cancel one', STATUS_CHANGED: 'This request has already changed', TIME_CONFLICT: 'You already agreed to another cleaning at this time', RATE_LIMITED: 'Too many attempts. Wait a little', INTERNAL: 'Something went wrong. Please try again', OFFLINE: 'No connection to the server',
   },

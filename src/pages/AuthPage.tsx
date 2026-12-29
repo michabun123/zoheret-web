@@ -1,30 +1,28 @@
 import VisibilityOffRoundedIcon from '@mui/icons-material/VisibilityOffRounded';
 import VisibilityRoundedIcon from '@mui/icons-material/VisibilityRounded';
-import { Alert, Box, Button, Card, IconButton, InputAdornment, Link as MuiLink, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { Alert, Box, Button, Card, Collapse, IconButton, InputAdornment, Link as MuiLink, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError, api, toUpperLang, type SentCode } from '../api';
-import { useAuth } from '../auth';
+import { signedInBefore, useAuth } from '../auth';
 import cleanerPicture from '../assets/cleaner.webp';
 import clientPicture from '../assets/client.webp';
 import { Logo } from '../components/Brand';
 import { useErrorText } from '../components/Toast';
-import { safeNext } from '../format';
+import { isWholePhone, phoneDigits, safeNext } from '../format';
 import { setLang, useLang } from '../i18n';
 import type { Role, Session, UiLang } from '../types';
 
-const ROLE_KEY = 'zoheret.role';
 const PICTURES = [['CLIENT', clientPicture, 'auth.iAmClient'], ['CLEANER', cleanerPicture, 'auth.iAmCleaner']] as const;
 
-const startRole = (wanted: string | null): Role | null => {
-  const role = wanted ?? localStorage.getItem(ROLE_KEY);
-  return role === 'CLIENT' || role === 'CLEANER' ? role : null;
-};
+const phoneCheck = (digits: string) =>
+  queryOptions({ queryKey: ['phone-check', digits], queryFn: () => api.checkPhone(digits), staleTime: 60_000, retry: false });
 
 /**
- * One page for signing in and registering: a known number signs in, a new number gets a code and an account.
+ * One page for signing in and registering. A known number needs only its password. A new number also chooses
+ * client or cleaning lady, types the password twice and confirms a code.
  * "forgot" is the same page for choosing a new password.
  */
 export function AuthPage({ mode }: { mode: 'enter' | 'forgot' }) {
@@ -36,23 +34,28 @@ export function AuthPage({ mode }: { mode: 'enter' | 'forgot' }) {
   const errorText = useErrorText();
   const next = safeNext(params.get('next'));
   const entering = mode === 'enter';
-  const [role, setRole] = useState<Role | null>(startRole(params.get('role')));
-  const [noRole, setNoRole] = useState(false);
+  const queries = useQueryClient();
+  const wantedRole = params.get('role');
+  const [role, setRole] = useState<Role | null>(wantedRole === 'CLIENT' || wantedRole === 'CLEANER' ? wantedRole : null);
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [repeated, setRepeated] = useState('');
   const [visible, setVisible] = useState(false);
   const [code, setCode] = useState('');
   const [sent, setSent] = useState<(SentCode & { phone: string }) | null>(null);
   const [typingCode, setTypingCode] = useState(false);
   const { data: settings } = useQuery({ queryKey: ['auth-settings'], queryFn: api.authSettings, staleTime: Infinity });
+  const digits = phoneDigits(phone);
+  const { data: check } = useQuery({ ...phoneCheck(digits), enabled: entering && isWholePhone(digits) });
+  // Until a whole number is typed, a device where someone signed in before starts with the short form
+  const isNew = entering && (check ? !check.registered : !signedInBefore());
   const withParams = (path: string) => `${path}${params.size ? `?${params}` : ''}`;
   const uiLanguage = toUpperLang(lang);
 
-  const openApp = (session: Session, isNew: boolean) => {
-    if (!isNew) setLang(session.user.uiLanguage.toLowerCase() as UiLang);
-    localStorage.setItem(ROLE_KEY, session.user.role);
+  const openApp = (session: Session, registered: boolean) => {
+    if (!registered) setLang(session.user.uiLanguage.toLowerCase() as UiLang);
     // New people first fill in their name, city, prices or home
-    navigate(isNew ? `/profile${next && session.user.role === 'CLIENT' ? `?next=${encodeURIComponent(next)}` : ''}` : (next ?? '/'), { replace: true });
+    navigate(registered ? `/profile${next && session.user.role === 'CLIENT' ? `?next=${encodeURIComponent(next)}` : ''}` : (next ?? '/'), { replace: true });
     signIn(session);
   };
 
@@ -61,24 +64,21 @@ export function AuthPage({ mode }: { mode: 'enter' | 'forgot' }) {
     onSuccess: (answer) => { setSent(answer); setCode(''); finish.reset(); },
   });
   const start = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (): Promise<Session | 'code' | 'askMore'> => {
       if (entering) {
-        try {
-          return await api.login(phone, password);
-        } catch (e) {
-          if (!(e instanceof ApiError && e.code === 'BAD_CREDENTIALS')) throw e;
+        if ((await queries.fetchQuery(phoneCheck(digits))).registered) {
+          return api.login(phone, password).catch((e) => { throw e instanceof ApiError && e.code === 'BAD_CREDENTIALS' ? new ApiError(401, 'WRONG_PASSWORD') : e; });
         }
+        // The short form was open for a new number: the missing fields appear now
+        if (!isNew) return 'askMore';
+        if (!role) throw new ApiError(0, 'ROLE_MISSING');
+        if (password !== repeated) throw new ApiError(0, 'PASSWORDS_DIFFER');
       }
       // Coming back to correct something must not cost another message
-      if (sent?.phone === phone) return null;
-      try {
-        await send.mutateAsync();
-      } catch (e) {
-        throw e instanceof ApiError && e.code === 'PHONE_TAKEN' ? new ApiError(401, 'WRONG_PASSWORD') : e;
-      }
-      return null;
+      if (sent?.phone !== phone) await send.mutateAsync();
+      return 'code';
     },
-    onSuccess: (session) => { if (session) openApp(session, false); else setTypingCode(true); },
+    onSuccess: (result) => { if (result === 'code') setTypingCode(true); else if (result !== 'askMore') openApp(result, false); },
   });
   const finish = useMutation({
     mutationFn: () => entering ? api.register({ role: role!, phone, password, uiLanguage, code }) : api.resetPassword({ phone, code, password }),
@@ -86,11 +86,12 @@ export function AuthPage({ mode }: { mode: 'enter' | 'forgot' }) {
   });
   if (user && !start.isSuccess && !finish.isSuccess) return <Navigate to={next ?? '/'} replace />;
 
+  const choosing = isNew || !entering;
   const passwordField = (
     <TextField required type={visible ? 'text' : 'password'} label={t(entering ? 'common.password' : 'auth.newPassword')} value={password} onChange={(e) => setPassword(e.target.value)}
-      helperText={t(settings?.smsTestMode ? 'auth.passwordHintTest' : 'auth.passwordHint')} autoComplete={entering ? 'current-password' : 'new-password'}
+      helperText={choosing && t(settings?.smsTestMode ? 'auth.passwordHintTest' : 'auth.passwordHint')} autoComplete={choosing ? 'new-password' : 'current-password'}
       slotProps={{
-        htmlInput: { minLength: settings?.smsTestMode ? 4 : 8, maxLength: 72, dir: 'ltr' },
+        htmlInput: { minLength: choosing ? (settings?.smsTestMode ? 4 : 8) : undefined, maxLength: 72, dir: 'ltr' },
         input: { endAdornment: <InputAdornment position="end"><IconButton aria-label={t('auth.showPassword')} aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? <VisibilityOffRoundedIcon /> : <VisibilityRoundedIcon />}</IconButton></InputAdornment> },
       }} />
   );
@@ -121,10 +122,11 @@ export function AuthPage({ mode }: { mode: 'enter' | 'forgot' }) {
     );
   }
   return (
-    <AuthCard title={t(entering ? 'auth.enterTitle' : 'auth.forgotTitle')} onSubmit={(e) => { e.preventDefault(); if (entering && !role) setNoRole(true); else start.mutate(); }}>
-      <Typography color="text.secondary" sx={{ textAlign: 'center' }}>{t(entering ? 'auth.enterHint' : 'auth.forgotHint')}</Typography>
-      {entering && (
-        <ToggleButtonGroup exclusive fullWidth color="primary" value={role} aria-label={t('auth.chooseRole')} onChange={(_, v) => { if (v) { setRole(v); setNoRole(false); } }}>
+    <AuthCard title={t(entering ? 'auth.enterTitle' : 'auth.forgotTitle')} onSubmit={(e) => { e.preventDefault(); start.mutate(); }}>
+      <Typography color="text.secondary" sx={{ textAlign: 'center' }}>{t(isNew ? 'auth.newHint' : entering ? 'auth.enterHint' : 'auth.forgotHint')}</Typography>
+      <TextField required type="tel" label={t('common.phone')} helperText={t('auth.phoneHint')} value={phone} onChange={(e) => { setPhone(e.target.value); start.reset(); }} placeholder="050-1234567" autoComplete="username" slotProps={{ htmlInput: { maxLength: 25, dir: 'ltr' } }} />
+      <Collapse in={isNew} unmountOnExit>
+        <ToggleButtonGroup exclusive fullWidth color="primary" value={role} aria-label={t('error.ROLE_MISSING')} onChange={(_, v) => { if (v) { setRole(v); start.reset(); } }}>
           {PICTURES.map(([r, picture, label]) => (
             <ToggleButton key={r} value={r} sx={{ flexDirection: 'column', justifyContent: 'flex-start', py: 1 }}>
               <Box component="img" src={picture} alt="" sx={{ height: 84, mb: 0.5, maxWidth: '100%', objectFit: 'contain' }} />
@@ -133,11 +135,13 @@ export function AuthPage({ mode }: { mode: 'enter' | 'forgot' }) {
             </ToggleButton>
           ))}
         </ToggleButtonGroup>
-      )}
-      <TextField required type="tel" label={t('common.phone')} helperText={t('auth.phoneHint')} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="050-1234567" autoComplete="username" slotProps={{ htmlInput: { maxLength: 25, dir: 'ltr' } }} />
+      </Collapse>
       {entering && passwordField}
-      {entering && <MuiLink component={Link} to={withParams('/forgot')} sx={{ alignSelf: 'flex-start' }}>{t('auth.forgot')}</MuiLink>}
-      {noRole && <Alert severity="warning">{t('auth.chooseRole')}</Alert>}
+      <Collapse in={isNew} unmountOnExit>
+        <TextField required={isNew} fullWidth type={visible ? 'text' : 'password'} label={t('auth.repeatPassword')} value={repeated} onChange={(e) => setRepeated(e.target.value)} autoComplete="new-password"
+          error={!password.startsWith(repeated)} helperText={!password.startsWith(repeated) && t('error.PASSWORDS_DIFFER')} sx={{ mt: 1 }} slotProps={{ htmlInput: { maxLength: 72, dir: 'ltr' } }} />
+      </Collapse>
+      {entering && !isNew && <MuiLink component={Link} to={withParams('/forgot')} sx={{ alignSelf: 'flex-start' }}>{t('auth.forgot')}</MuiLink>}
       {start.error && <Alert severity="error">{errorText(start.error)}</Alert>}
       <Button type="submit" variant="contained" size="large" loading={start.isPending}>{t(entering ? 'auth.submitEnter' : 'auth.sendCode')}</Button>
       {!entering && <MuiLink component={Link} to={withParams('/login')} replace sx={{ alignSelf: 'center' }}>{t('auth.back')}</MuiLink>}

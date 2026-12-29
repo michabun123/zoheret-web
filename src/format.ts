@@ -50,5 +50,10 @@ export const monthGrid = (month: Dayjs) => {
 /** The next date that falls on this weekday, tomorrow at the earliest. */
 export const nextWeekday = (day: number, today = dayjs()) => today.add(((day - today.day() + 6) % 7) + 1, 'day');
 
+/** One spelling for an Israeli number: 050-1234567, +972 50 1234567 and 0501234567 are the same. */
+export const phoneDigits = (phone: string) => phone.replace(/\D/g, '').replace(/^972/, '0');
+
+export const isWholePhone = (digits: string) => /^0(?:[57]\d{8}|[23489]\d{7})$/.test(digits);
+
 /** Only paths inside the app are followed after signing in, never another site. */
 export const safeNext = (next: string | null) => (next && /^\/(?![/\\])/.test(next) ? next : null);
