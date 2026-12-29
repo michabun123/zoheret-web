@@ -20,7 +20,7 @@ self.addEventListener('push', (event) => {
       lang: data.lang,
       dir: data.lang === 'he' ? 'rtl' : 'ltr',
       icon: '/pwa-192.png',
-      badge: '/pwa-192.png',
+      badge: '/badge-96.png',
       tag: data.url,
       data: { url: data.url ?? '/bookings' },
     }),
