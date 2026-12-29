@@ -15,7 +15,7 @@ registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), { denyl
 self.addEventListener('push', (event) => {
   const data = event.data?.json() ?? {};
   event.waitUntil(
-    self.registration.showNotification(data.title ?? 'Zoheret', {
+    self.registration.showNotification(data.title ?? 'Order a Clean', {
       body: data.body,
       lang: data.lang,
       dir: data.lang === 'he' ? 'rtl' : 'ltr',

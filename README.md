@@ -2,7 +2,7 @@
 
 ## Overview
 
-The web app of **זוהרת / Zoheret**: cleaning ladies offer their work, clients find them and send requests. It installs on a phone like an app (PWA). Hebrew is the main language (right to left), with Russian and English. The motto under the logo is `tagline` in the three `src/locales` files.
+The web app of **להזמין ניקיון / Order a Clean / Заказать уборку**: cleaning ladies offer their work, clients find them and send requests. It installs on a phone like an app (PWA). `zoheret` is the internal project name: it stays in folders, packages, the database and image names. Hebrew is the main language (right to left), with Russian and English. The motto under the logo is `tagline` in the three `src/locales` files.
 
 > בית נקי מתחיל בחיבור נכון
 > · Чистый дом начинается с правильного выбора

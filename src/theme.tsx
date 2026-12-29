@@ -109,7 +109,7 @@ export function AppTheme({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dir = direction;
     document.documentElement.lang = lang;
-    document.title = { he: 'זוהרת', ru: 'Зоэрет', en: 'Zoheret' }[lang];
+    document.title = { he: 'להזמין ניקיון', ru: 'Заказать уборку', en: 'Order a Clean' }[lang];
   }, [direction, lang]);
   useEffect(() => {
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';

@@ -15,8 +15,8 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         id: '/',
-        name: 'זוהרת – מנקות עצמאיות ולקוחות',
-        short_name: 'זוהרת',
+        name: 'להזמין ניקיון – מנקות עצמאיות ולקוחות',
+        short_name: 'להזמין ניקיון',
         description: 'מוצאים מנקה עצמאית לפי עיר, שעה ותדירות',
         lang: 'he',
         dir: 'rtl',
