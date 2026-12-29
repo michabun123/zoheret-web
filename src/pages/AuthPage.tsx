@@ -1,6 +1,6 @@
 import VisibilityOffRoundedIcon from '@mui/icons-material/VisibilityOffRounded';
 import VisibilityRoundedIcon from '@mui/icons-material/VisibilityRounded';
-import { Alert, Box, Button, Card, Checkbox, Collapse, FormControlLabel, IconButton, InputAdornment, Link as MuiLink, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Alert, Box, Button, Card, IconButton, InputAdornment, Link as MuiLink, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -24,10 +24,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' | 'forgot' }) {
   const errorText = useErrorText();
   const next = safeNext(params.get('next'));
   const [role, setRole] = useState<Role>(params.get('role') === 'CLEANER' ? 'CLEANER' : 'CLIENT');
-  const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [sameWhatsapp, setSame] = useState(true);
-  const [whatsapp, setWhatsapp] = useState('');
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
   const [code, setCode] = useState('');
@@ -45,7 +42,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' | 'forgot' }) {
 
   const submit = useMutation({
     mutationFn: () => registering
-      ? api.register({ role, name, phone, whatsapp: sameWhatsapp ? '' : whatsapp, password, uiLanguage, code })
+      ? api.register({ role, phone, password, uiLanguage, code })
       : mode === 'forgot' ? api.resetPassword({ phone, code, password }) : api.login(phone, password),
     onSuccess: (session) => {
       if (!registering) setLang(session.user.uiLanguage.toLowerCase() as UiLang);
@@ -88,7 +85,6 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' | 'forgot' }) {
     <AuthCard title={t(registering ? 'auth.registerTitle' : mode === 'forgot' ? 'auth.forgotTitle' : 'auth.loginTitle')} onSubmit={onSubmit}>
         {mode === 'forgot' && <Typography color="text.secondary" sx={{ textAlign: 'center' }}>{t('auth.forgotHint')}</Typography>}
         {registering && (
-          <>
             <ToggleButtonGroup exclusive fullWidth color="primary" value={role} onChange={(_, v) => v && setRole(v)}>
               {([['CLIENT', clientPicture, 'auth.iAmClient'], ['CLEANER', cleanerPicture, 'auth.iAmCleaner']] as const).map(([r, picture, label]) => (
                 <ToggleButton key={r} value={r} sx={{ flexDirection: 'column', py: 1.5 }}>
@@ -98,18 +94,8 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' | 'forgot' }) {
                 </ToggleButton>
               ))}
             </ToggleButtonGroup>
-            <TextField required label={t('common.name')} helperText={t('auth.nameHint')} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" slotProps={{ htmlInput: { maxLength: 80, dir: 'auto' } }} />
-          </>
         )}
         <TextField required type="tel" label={t('common.phone')} helperText={registering ? t('auth.phoneHint') : undefined} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="050-1234567" autoComplete={registering ? 'tel' : 'username'} slotProps={{ htmlInput: { maxLength: 25, dir: 'ltr' } }} />
-        {registering && (
-          <Box>
-            <FormControlLabel control={<Checkbox checked={sameWhatsapp} onChange={(e) => setSame(e.target.checked)} />} label={t('auth.sameWhatsapp')} />
-            <Collapse in={!sameWhatsapp} unmountOnExit>
-              <TextField required type="tel" label={t('common.whatsapp')} value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} sx={{ mt: 1 }} slotProps={{ htmlInput: { maxLength: 25, dir: 'ltr' } }} />
-            </Collapse>
-          </Box>
-        )}
         {mode !== 'forgot' && passwordField}
         {mode === 'login' && <MuiLink component={Link} to={withParams('/forgot')} sx={{ alignSelf: 'flex-start' }}>{t('auth.forgot')}</MuiLink>}
         {failure && <Alert severity="error">{errorText(failure)}</Alert>}

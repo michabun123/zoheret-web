@@ -14,7 +14,7 @@ import picture from '../assets/search.webp';
 import { useAuth } from '../auth';
 import { CityPicker, useCities } from '../components/cities';
 import { DURATIONS, RequestDialog, type Wanted } from '../components/RequestDialog';
-import { EmptyState, LanguageList, LanguagePicker, LoadError, Loading, TimeSelect } from '../components/ui';
+import { EmptyState, LanguageList, LanguagePicker, LoadError, Loading, PictureTitle, TimeSelect } from '../components/ui';
 import { ISO, money, nextWeekday, timeOptions } from '../format';
 import { useLang } from '../i18n';
 import { DAYS, FREQUENCIES, LANGUAGES, type Frequency, type Language, type SearchResult } from '../types';
@@ -83,7 +83,6 @@ function ResultCard({ result, city, duration, onRequest }: { result: SearchResul
 
 export function SearchPage() {
   const { t } = useTranslation();
-  const lang = useLang();
   const { user } = useAuth();
   const navigate = useNavigate();
   const { nameOf } = useCities();
@@ -113,16 +112,15 @@ export function SearchPage() {
   const { data, error, isPending, refetch } = useQuery({ queryKey: ['search', query.toString()], queryFn: () => api.search(query), enabled: !!wanted.city });
 
   const request = (result: SearchResult) => {
+    // Registration asks for the phone only; she must see who is asking
+    if (user && !user.name) return navigate(`/profile?next=${encodeURIComponent(`/search${window.location.search}`)}`);
     if (user) return setChosen(result);
     navigate(`/register?role=CLIENT&next=${encodeURIComponent(`/search${window.location.search}`)}`);
   };
 
   return (
     <>
-      <Stack direction="row" spacing={{ xs: 2, sm: 3 }} sx={{ alignItems: 'center', mb: 3 }}>
-        <Box component="img" src={lang === 'he' ? pictureHe : picture} alt="" sx={{ height: { xs: 150, sm: 190 }, flex: 'none' }} />
-        <Typography variant="h4" component="h1" sx={{ fontWeight: 600, fontSize: { xs: '1.6rem', sm: '2.2rem' }, textWrap: 'balance' }}>{t('search.title')}</Typography>
-      </Stack>
+      <PictureTitle hebrew={pictureHe} other={picture} title={t('search.title')} />
       <Card sx={{ p: { xs: 2, sm: 3 }, mb: 3 }}>
         <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr 1fr', md: '1.5fr 1fr 1fr 1fr' }, '& > :first-of-type': { gridColumn: { xs: '1 / -1', md: 'auto' } } }}>
           <CityPicker label={t('common.city')} value={wanted.city} onChange={(c) => set({ city: c ?? '' })} />

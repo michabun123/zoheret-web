@@ -20,12 +20,14 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
+import pictureHe from '../assets/profile-he.webp';
+import picture from '../assets/profile.webp';
 import { useAuth } from '../auth';
 import { AddressField } from '../components/AddressField';
 import { CityPicker, useCities } from '../components/cities';
 import { DURATIONS } from '../components/RequestDialog';
 import { useToast } from '../components/Toast';
-import { LanguagePicker, LoadError, Loading, NumberStepper, PageTitle, Section, TimeSelect } from '../components/ui';
+import { LanguagePicker, LoadError, Loading, NumberStepper, PictureTitle, Section, TimeSelect } from '../components/ui';
 import { safeNext, timeOptions } from '../format';
 import { enablePush, forgetPush, pushState } from '../push';
 import { CONTACT_METHODS, DAYS, FREQUENCIES, type CityPrice, type CleanerProfile, type CleanerProfileInput, type ClientProfile, type Day, type Frequency, type User, type WorkDay } from '../types';
@@ -44,7 +46,7 @@ function AccountSection({ user, name, setName, whatsapp, setWhatsapp }: { user: 
   return (
     <Section icon={<AccountCircleRoundedIcon />} title={t('profile.account')}>
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' } }}>
-        <TextField required label={t('common.name')} value={name} onChange={(e) => setName(e.target.value)} slotProps={{ htmlInput: { maxLength: 80, dir: 'auto' } }} />
+        <TextField required label={t('common.name')} helperText={t('profile.nameHint')} value={name} onChange={(e) => setName(e.target.value)} slotProps={{ htmlInput: { maxLength: 80, dir: 'auto' } }} />
         <TextField disabled label={t('common.phone')} value={user.phone} helperText={t('profile.phoneFixed')} slotProps={{ htmlInput: { dir: 'ltr' } }} />
         <TextField type="tel" label={t('common.whatsapp')} value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} slotProps={{ htmlInput: { maxLength: 25, dir: 'ltr' } }} />
       </Box>
@@ -243,7 +245,7 @@ export function ProfilePage() {
   const { error, refetch } = isCleaner ? cleaner : client;
   return (
     <Box sx={{ maxWidth: 860, mx: 'auto' }}>
-      <PageTitle icon={<AccountCircleRoundedIcon />} title={t('nav.profile')} subtitle={t(isCleaner ? 'profile.cleanerIntro' : 'profile.clientIntro')} />
+      <PictureTitle hebrew={pictureHe} other={picture} title={t('nav.profile')} subtitle={t(isCleaner ? 'profile.cleanerIntro' : 'profile.clientIntro')} />
       <Stack spacing={2.5}>
         <PushSection />
         {cleaner.data ? <CleanerForm user={user} initial={cleaner.data} />

@@ -27,7 +27,17 @@ const logo = await cut('logo', LOGO);
 const house = await cut('logo', HOUSE);
 const search = { left: 100, top: 0, width: 1050, height: 1250 };
 
+// The letters cover the lowest edge of the ring, so the version without words gets the mirrored top edge there
+const topEdge = await sharp('art/profile.png').extract({ left: 180, top: 110, width: 900, height: 88 }).flip().composite([{
+  input: Buffer.from('<svg width="900" height="88"><linearGradient id="g" x2="0" y2="1"><stop stop-opacity="0"/><stop offset=".25"/></linearGradient><clipPath id="c"><circle cx="438" cy="-312" r="401"/></clipPath><rect width="900" height="88" fill="url(#g)" clip-path="url(#c)"/></svg>'),
+  blend: 'dest-in',
+}]).png().toBuffer();
+const upperPart = await cut('profile', { left: 180, top: 110, width: 900, height: 800 }, '<path d="M0 0h900v734H0z"/><circle cx="103" cy="687" r="53"/><circle cx="780" cy="678" r="48"/>');
+const ring = await sharp(upperPart).composite([{ input: topEdge, left: 0, top: 712 }]).png().toBuffer();
+
 await Promise.all([
+  picture(await cut('profile', { left: 66, top: 108, width: 1122, height: 992 }), 480, 'profile-he'),
+  picture(ring, 440, 'profile'),
   picture(logo, 320, 'logo'),
   picture(await cut('client', { left: 112, top: 40, width: 1042, height: 1194 }), 400, 'client'),
   picture(await cut('search', search), 560, 'search-he'),

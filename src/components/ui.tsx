@@ -3,6 +3,7 @@ import RemoveRoundedIcon from '@mui/icons-material/RemoveRounded';
 import { Avatar, Box, Button, Card, Chip, CircularProgress, IconButton, MenuItem, Stack, TextField, Typography, alpha } from '@mui/material';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLang } from '../i18n';
 import { LANGUAGES, type Language } from '../types';
 import { SparkleMark } from './Brand';
 import { Flag } from './Flag';
@@ -24,6 +25,19 @@ export function PageTitle({ icon, title, subtitle, action }: { icon: ReactNode; 
         {subtitle && <Typography color="text.secondary">{subtitle}</Typography>}
       </Box>
       {action}
+    </Stack>
+  );
+}
+
+/** Page title beside a picture. The pictures contain Hebrew words, so the other languages have one without them. */
+export function PictureTitle({ hebrew, other, title, subtitle }: { hebrew: string; other: string; title: string; subtitle?: string }) {
+  return (
+    <Stack direction="row" spacing={{ xs: 2, sm: 3 }} sx={{ alignItems: 'center', mb: 3 }}>
+      <Box component="img" src={useLang() === 'he' ? hebrew : other} alt="" sx={{ height: { xs: 140, sm: 190 }, maxWidth: '50%', objectFit: 'contain', flex: 'none' }} />
+      <Box sx={{ minWidth: 0 }}>
+        <Typography variant="h4" component="h1" sx={{ fontWeight: 600, fontSize: { xs: '1.6rem', sm: '2.2rem' }, textWrap: 'balance' }}>{title}</Typography>
+        {subtitle && <Typography color="text.secondary" sx={{ mt: 0.5 }}>{subtitle}</Typography>}
+      </Box>
     </Stack>
   );
 }

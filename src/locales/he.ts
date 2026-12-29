@@ -13,9 +13,10 @@ export const he = {
   },
   auth: {
     loginTitle: 'טוב לראות אותך שוב', registerTitle: 'נעים להכיר', iAmCleaner: 'אני מנקה', iAmCleanerHint: 'לקבל עבודות', iAmClient: 'אני לקוח/ה', iAmClientHint: 'למצוא מנקה',
-    sameWhatsapp: 'הוואטסאפ באותו מספר', passwordHint: 'לפחות 8 תווים', passwordHintTest: 'מצב בדיקה: מספיקים 4 תווים, למשל demo', nameHint: 'איך לקרוא לך? שם פרטי מספיק', phoneHint: 'מספר ישראלי, למשל 050-1234567. נשלח אליו קוד', showPassword: 'להציג סיסמה', submitLogin: 'כניסה', submitRegister: 'המשך', noAccount: 'עוד לא נרשמת?', haveAccount: 'כבר יש לך חשבון?', forgot: 'שכחת סיסמה?', forgotTitle: 'בחירת סיסמה חדשה', forgotHint: 'נשלח קוד לטלפון, ואז אפשר לבחור סיסמה חדשה.', sendCode: 'לשלוח לי קוד', newPassword: 'סיסמה חדשה', codeTitle: 'מה הקוד?', codeSms: 'שלחנו קוד בהודעה למספר', codeCall: 'תגיע שיחה עם קוד למספר', codeLabel: 'קוד בן 6 ספרות', codeValid: 'הקוד בתוקף {{n}} דקות', resend: 'לשלוח קוד חדש', resendIn: 'קוד חדש בעוד {{n}} שניות', changePhone: 'לתקן את המספר', confirm: 'אישור', savePassword: 'לשמור ולהיכנס', testMode: 'מצב בדיקה: לא נשלחה הודעה. הקוד הוא',
+    passwordHint: 'לפחות 8 תווים', passwordHintTest: 'מצב בדיקה: מספיקים 4 תווים, למשל demo', phoneHint: 'מספר ישראלי, למשל 050-1234567. נשלח אליו קוד', showPassword: 'להציג סיסמה', submitLogin: 'כניסה', submitRegister: 'המשך', noAccount: 'עוד לא נרשמת?', haveAccount: 'כבר יש לך חשבון?', forgot: 'שכחת סיסמה?', forgotTitle: 'בחירת סיסמה חדשה', forgotHint: 'נשלח קוד לטלפון, ואז אפשר לבחור סיסמה חדשה.', sendCode: 'לשלוח לי קוד', newPassword: 'סיסמה חדשה', codeTitle: 'מה הקוד?', codeSms: 'שלחנו קוד בהודעה למספר', codeCall: 'תגיע שיחה עם קוד למספר', codeLabel: 'קוד בן 6 ספרות', codeValid: 'הקוד בתוקף {{n}} דקות', resend: 'לשלוח קוד חדש', resendIn: 'קוד חדש בעוד {{n}} שניות', changePhone: 'לתקן את המספר', confirm: 'אישור', savePassword: 'לשמור ולהיכנס', testMode: 'מצב בדיקה: לא נשלחה הודעה. הקוד הוא',
   },
   profile: {
+    nameHint: 'איך לקרוא לך? שם פרטי מספיק',
     account: 'פרטים אישיים', phoneFixed: 'הטלפון משמש לכניסה', cleanerIntro: 'כל מה שכאן מופיע בחיפוש, חוץ מהטלפון', clientIntro: 'הפרטים ימולאו לבד בכל חיפוש ובקשה',
     languages: 'באילו שפות נוח לך לדבר?', cities: 'ערים ומחירים', citiesHint: 'לכל עיר מחיר משלה לשעה ולנסיעות', addCity: 'הוספת עיר', noCities: 'עוד לא בחרת ערים',
     workDays: 'ימים ושעות עבודה', notWorking: 'לא עובדת', contact: 'יצירת קשר', method: 'איך הכי נוח לך?', contactHours: 'באילו שעות אפשר לפנות אלייך?', about: 'כמה מילים עלייך', aboutHint: 'ניסיון, מה את אוהבת לעשות, מה חשוב לדעת',
@@ -45,6 +46,7 @@ export const he = {
   notif: { title: 'התראות', empty: 'אין התראות עדיין', NEW_REQUEST: 'בקשה חדשה מחכה לתשובה שלך', REQUEST_ACCEPTED: 'הבקשה אושרה, אפשר ליצור קשר', REQUEST_DECLINED: 'הבקשה לא אושרה, אפשר לחפש מישהי אחרת', BOOKING_CANCELLED: 'ניקיון או בקשה בוטלו', fresh: 'יש עדכון חדש', open: 'לפתוח' },
   error: {
     PHONE_NOT_SUPPORTED: 'אפשר להירשם רק עם מספר ישראלי', PHONE_UNKNOWN: 'המספר הזה לא רשום', CODE_WRONG: 'הקוד לא נכון או שפג תוקפו', CODE_LOCKED: 'יותר מדי קודים שגויים. צריך לבקש קוד חדש', SMS_UNAVAILABLE: 'אי אפשר לשלוח או לבדוק קוד כרגע. כדאי לנסות עוד מעט',
+    NAME_MISSING: 'קודם צריך למלא שם בפרופיל',
     VALIDATION: 'חלק מהפרטים לא תקינים', PHONE_INVALID: 'מספר הטלפון לא תקין', CITY_UNKNOWN: 'העיר לא מוכרת', DATE_IN_PAST: 'התאריך או השעה כבר עברו', BAD_CREDENTIALS: 'הטלפון או הסיסמה לא נכונים', UNAUTHORIZED: 'צריך להיכנס מחדש', FORBIDDEN: 'הפעולה לא זמינה בחשבון הזה', NOT_FOUND: 'לא נמצא', PHONE_TAKEN: 'המספר כבר רשום. אפשר להיכנס', CLEANER_UNAVAILABLE: 'היא כבר לא פנויה בזמן הזה', DUPLICATE_REQUEST: 'כבר שלחת את הבקשה הזאת', TOO_MANY_PENDING: 'יש יותר מדי בקשות ממתינות. כדאי לחכות לתשובה או לבטל אחת', STATUS_CHANGED: 'הבקשה כבר השתנתה', TIME_CONFLICT: 'כבר אישרת ניקיון אחר בזמן הזה', RATE_LIMITED: 'יותר מדי ניסיונות. כדאי לחכות קצת', INTERNAL: 'משהו השתבש. אפשר לנסות שוב', OFFLINE: 'אין חיבור לשרת',
   },
 };

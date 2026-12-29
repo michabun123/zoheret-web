@@ -24,7 +24,7 @@ src/
   theme.tsx     colours, dark and light, right-to-left
   sw.ts         offline screens and phone notifications
   push.ts       turning phone notifications on and off
-art/                     original pictures: logo, client, search
+art/                     original pictures: logo, client, search, profile
 scripts/make-icons.mjs   makes all icons and page pictures from art/: npm run icons
 ```
 
@@ -34,7 +34,7 @@ scripts/make-icons.mjs   makes all icons and page pictures from art/: npm run ic
 |---|---|---|
 | `/` | everyone | New people choose "I am a client" or "I clean", which opens registration; signed-in people see their shortcuts. Below: how it works |
 | `/search` | everyone | Filters and results; sending a request needs an account |
-| `/register` | everyone | Details with a hint in each field, then the code sent to the phone. Passwords need 8 characters, or 4 in SMS test mode |
+| `/register` | everyone | Only phone and password, then the code sent to the phone. The name follows on the profile page, which opens next. Passwords need 8 characters, or 4 in SMS test mode |
 | `/login` | everyone | Phone and password, no code |
 | `/forgot` | everyone | Code to the phone and a new password |
 | `/profile` | signed in | All details, editable at any time; phone notifications |
@@ -50,7 +50,7 @@ scripts/make-icons.mjs   makes all icons and page pictures from art/: npm run ic
 - **New notifications** are checked every 20 seconds while the app is open; push covers the time when it is closed.
 - **Google Maps** uses the free embedded map without an API key. It is shown only to a cleaning lady who agreed.
 - **The token is kept in localStorage**, protected by a strict Content-Security-Policy in nginx.
-- **Pictures** in `src/assets` and `public` are made from `art/`, so change the original and run `npm run icons`. The search picture has Hebrew words, so Russian and English get a version without them. The cleaning lady at registration is cut from the search picture.
+- **Pictures** in `src/assets` and `public` are made from `art/`, so change the original and run `npm run icons`. The search and profile pictures have Hebrew words, so Russian and English get versions without them. The cleaning lady at registration is cut from the search picture.
 - **Flags** beside languages are drawn in `components/Flag.tsx`, because Windows shows flag emojis as letters. English uses the British flag; Yiddish shows letters, as it belongs to no country.
 - **A city missing from the list** can be added in the city field. It then has the same name in all three languages.
 
