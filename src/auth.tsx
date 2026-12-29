@@ -7,9 +7,6 @@ import type { Session, User } from './types';
 const USER_KEY = 'zoheret.user';
 const LAST_USER_KEY = 'zoheret.lastUser';
 
-/** Someone has signed in on this device, so the next person here is most likely registered. */
-export const signedInBefore = () => localStorage.getItem(LAST_USER_KEY) !== null;
-
 interface Auth {
   user: User | null;
   signIn: (session: Session) => void;

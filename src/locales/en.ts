@@ -5,6 +5,7 @@ export const en: Texts = {
   nav: { home: 'Home', search: 'Search', bookings: 'Bookings', requests: 'Requests', calendar: 'Calendar', profile: 'My profile', profileShort: 'Profile', notifications: 'Notifications', login: 'Sign in', logout: 'Sign out', register: 'Sign up', language: 'Language', dark: 'Dark theme', light: 'Light theme', up: 'Up', down: 'Down' },
   common: { save: 'Save', saved: 'Saved', cancel: 'Cancel', close: 'Close', remove: 'Remove', retry: 'Try again', any: 'Any', hours: '{{n}} h', perHour: 'per hour', transport: 'travel', noTransport: 'no travel fee', optional: 'optional', increase: 'More', decrease: 'Less', from: 'From', to: 'To', phone: 'Phone', whatsapp: 'WhatsApp', name: 'Name', password: 'Password', city: 'City', address: 'Address', date: 'Date', time: 'Time', duration: 'Duration', frequency: 'How often', languages: 'Languages', notFound: 'Page not found' },
   home: {
+    who: 'Sign up in a minute. Who are you?', browse: 'Look around first, without signing up',
     title: 'A cleaning lady who fits your home', subtitle: 'Choose a city, time and frequency, see the price up front and send a request straight to her. No middleman.',
     find: 'Find a cleaning lady', how: 'How it works',
     clientTab: 'For clients', cleanerTab: 'For cleaning ladies',
@@ -13,7 +14,7 @@ export const en: Texts = {
     privacyT: 'Phones stay private', privacy: 'Numbers and addresses open only after a yes', priceT: 'Prices known up front', price: 'Per hour and for travel, city by city', langT: 'They speak your language', lang: 'Eight languages to choose from',
   },
   auth: {
-    enterTitle: 'Sign in or register', enterHint: 'Enter your phone and password. New number? We will continue to registration.', newHint: 'First time here? Choose who you are and a password. Already registered? Your phone and password are enough.', repeatPassword: 'Password again', newHere: 'Nice to meet you! Enter the code', submitEnter: 'Continue', back: 'Back',
+    enterHint: 'Enter your phone and password.', newHint: 'Choose who you are and enter your phone and password.', noAccount: 'No account yet?', haveAccount: 'Already have an account?', repeatPassword: 'Password again', newHere: 'Nice to meet you! Enter the code', submitEnter: 'Continue', back: 'Back',
     iAmCleaner: 'I clean', iAmCleanerHint: 'Get work', iAmClient: 'I am a client', iAmClientHint: 'Find a cleaning lady',
     passwordHint: 'At least 8 characters', passwordHintTest: 'Test mode: 4 characters are enough, for example demo', phoneHint: 'An Israeli number, for example 050-1234567', showPassword: 'Show password', forgot: 'Forgot your password?', forgotTitle: 'Choose a new password', forgotHint: 'We will send a code to your phone, then you can choose a new password.', sendCode: 'Send me a code', newPassword: 'New password', codeTitle: 'Enter the code', codeSms: 'We sent a code by SMS to', codeCall: 'We will call and read the code to', codeLabel: '6-digit code', codeValid: 'The code works for {{n}} minutes', resend: 'Send a new code', resendIn: 'New code in {{n}} s', confirm: 'Confirm', savePassword: 'Save and sign in', testMode: 'Test mode: no message was sent. The code is',
   },

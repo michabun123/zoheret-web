@@ -93,7 +93,7 @@ export function Layout({ children }: { children: ReactNode }) {
   };
 
   const links = [
-    ...(user ? [{ to: '/', label: t('nav.home'), icon: <HomeRoundedIcon /> }] : []),
+    { to: '/', label: t('nav.home'), icon: <HomeRoundedIcon /> },
     ...(user?.role === 'CLEANER'
       ? [{ to: '/calendar', label: t('nav.calendar'), icon: <CalendarMonthRoundedIcon /> }]
       : [{ to: '/search', label: t('nav.search'), icon: <SearchRoundedIcon /> }]),

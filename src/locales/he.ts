@@ -3,6 +3,7 @@ export const he = {
   nav: { home: 'בית', search: 'חיפוש', bookings: 'הזמנות', requests: 'בקשות', calendar: 'יומן', profile: 'הפרופיל שלי', profileShort: 'פרופיל', notifications: 'התראות', login: 'כניסה', logout: 'יציאה', register: 'הרשמה', language: 'שפה', dark: 'מצב כהה', light: 'מצב בהיר', up: 'למעלה', down: 'למטה' },
   common: { save: 'שמירה', saved: 'נשמר', cancel: 'ביטול', close: 'סגירה', remove: 'הסרה', retry: 'לנסות שוב', any: 'לא משנה', hours: '{{n}} שעות', perHour: 'לשעה', transport: 'נסיעות', noTransport: 'ללא תוספת נסיעות', optional: 'לא חובה', increase: 'להוסיף', decrease: 'להפחית', from: 'משעה', to: 'עד שעה', phone: 'טלפון', whatsapp: 'וואטסאפ', name: 'שם', password: 'סיסמה', city: 'עיר', address: 'כתובת', date: 'תאריך', time: 'שעה', duration: 'משך', frequency: 'תדירות', languages: 'שפות', notFound: 'הדף לא נמצא' },
   home: {
+    who: 'נרשמים בדקה. מי את/ה?', browse: 'קודם להציץ בחיפוש, בלי הרשמה',
     title: 'מנקה שתתאים בדיוק לך', subtitle: 'בוחרים עיר, שעה ותדירות, רואים מחיר מראש ושולחים בקשה למנקה עצמאית. בלי תיווך.',
     find: 'חיפוש מנקה', how: 'איך זה עובד',
     clientTab: 'ללקוחות', cleanerTab: 'למנקות',
@@ -11,7 +12,7 @@ export const he = {
     privacyT: 'הטלפון נשאר פרטי', privacy: 'מספרים וכתובות נחשפים רק אחרי הסכמה', priceT: 'המחיר ידוע מראש', price: 'לשעה ולנסיעות, לפי עיר', langT: 'מדברים בשפה שלך', lang: 'שמונה שפות לבחירה',
   },
   auth: {
-    enterTitle: 'כניסה והרשמה', enterHint: 'ממלאים טלפון וסיסמה. מספר חדש? נמשיך להרשמה.', newHint: 'פעם ראשונה? בוחרים מי את/ה וסיסמה. כבר נרשמת? מספיקים טלפון וסיסמה.', repeatPassword: 'הסיסמה שוב', newHere: 'נעים להכיר! מה הקוד?', submitEnter: 'המשך', back: 'חזרה',
+    enterHint: 'ממלאים טלפון וסיסמה.', newHint: 'בוחרים מי את/ה וממלאים טלפון וסיסמה.', noAccount: 'עוד לא נרשמת?', haveAccount: 'כבר יש לך חשבון?', repeatPassword: 'הסיסמה שוב', newHere: 'נעים להכיר! מה הקוד?', submitEnter: 'המשך', back: 'חזרה',
     iAmCleaner: 'אני מנקה', iAmCleanerHint: 'לקבל עבודות', iAmClient: 'אני לקוח/ה', iAmClientHint: 'למצוא מנקה',
     passwordHint: 'לפחות 8 תווים', passwordHintTest: 'מצב בדיקה: מספיקים 4 תווים, למשל demo', phoneHint: 'מספר ישראלי, למשל 050-1234567', showPassword: 'להציג סיסמה', forgot: 'שכחת סיסמה?', forgotTitle: 'בחירת סיסמה חדשה', forgotHint: 'נשלח קוד לטלפון, ואז אפשר לבחור סיסמה חדשה.', sendCode: 'לשלוח לי קוד', newPassword: 'סיסמה חדשה', codeTitle: 'מה הקוד?', codeSms: 'שלחנו קוד בהודעה למספר', codeCall: 'תגיע שיחה עם קוד למספר', codeLabel: 'קוד בן 6 ספרות', codeValid: 'הקוד בתוקף {{n}} דקות', resend: 'לשלוח קוד חדש', resendIn: 'קוד חדש בעוד {{n}} שניות', confirm: 'אישור', savePassword: 'לשמור ולהיכנס', testMode: 'מצב בדיקה: לא נשלחה הודעה. הקוד הוא',
   },

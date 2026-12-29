@@ -32,7 +32,7 @@ scripts/make-icons.mjs   makes all icons and page pictures from art/: npm run ic
 
 | Path | Who | What |
 |---|---|---|
-| `/` | signed in | Shortcuts and how it works. Everyone else is sent to `/login`, the first screen of the app |
+| `/` | everyone | Where the app opens. New people choose client or cleaning lady, which opens registration, or press Sign in. Signed-in people get shortcuts |
 | `/search` | everyone | Filters and results; sending a request needs an account |
 | `/login`, `/register` | everyone | One page. New number: client or cleaning lady, password twice, a code, then the profile page. Registered number: phone and password only. New passwords need 8 characters, or 4 in SMS test mode |
 | `/forgot` | everyone | Code to the phone and a new password |
@@ -44,7 +44,7 @@ scripts/make-icons.mjs   makes all icons and page pictures from art/: npm run ic
 ## Architecture
 
 - **The header is always visible.** It becomes compact when scrolling down and full when scrolling up. It is fixed over a space of constant height, so the page does not move when the header shrinks. On small screens the motto has its own line. Round buttons jump to the top and bottom.
-- **One page signs in and registers.** Once a whole number is typed, the page asks the server whether it is registered (`POST /auth/phone`). A known number needs only its password. A new one also chooses client or cleaning lady and types the password twice. Before that, a device where someone signed in before shows the short form, and any other device the full one.
+- **One page signs in and registers.** Once a whole number is typed, the page asks the server whether it is registered (`POST /auth/phone`). A known number needs only its password. A new one also chooses client or cleaning lady and types the password twice. Before that, `/register` shows the full form and `/login` the short one.
 - **Phone codes**: phones that support it suggest the code from the SMS by themselves. A new code can be requested after a minute. When the server is in SMS test mode, the code is shown on the screen.
 - **Search filters live in the address bar**, so they survive going back, sharing and signing in.
 - **New notifications** are checked every 20 seconds while the app is open; push covers the time when it is closed.

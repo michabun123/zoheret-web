@@ -6,7 +6,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError, api, toUpperLang, type SentCode } from '../api';
-import { signedInBefore, useAuth } from '../auth';
+import { useAuth } from '../auth';
 import cleanerPicture from '../assets/cleaner.webp';
 import clientPicture from '../assets/client.webp';
 import { Logo } from '../components/Brand';
@@ -25,7 +25,7 @@ const phoneCheck = (digits: string) =>
  * client or cleaning lady, types the password twice and confirms a code.
  * "forgot" is the same page for choosing a new password.
  */
-export function AuthPage({ mode }: { mode: 'enter' | 'forgot' }) {
+export function AuthPage({ mode }: { mode: 'login' | 'register' | 'forgot' }) {
   const { t } = useTranslation();
   const lang = useLang();
   const { user, signIn } = useAuth();
@@ -33,7 +33,7 @@ export function AuthPage({ mode }: { mode: 'enter' | 'forgot' }) {
   const [params] = useSearchParams();
   const errorText = useErrorText();
   const next = safeNext(params.get('next'));
-  const entering = mode === 'enter';
+  const entering = mode !== 'forgot';
   const queries = useQueryClient();
   const wantedRole = params.get('role');
   const [role, setRole] = useState<Role | null>(wantedRole === 'CLIENT' || wantedRole === 'CLEANER' ? wantedRole : null);
@@ -47,8 +47,8 @@ export function AuthPage({ mode }: { mode: 'enter' | 'forgot' }) {
   const { data: settings } = useQuery({ queryKey: ['auth-settings'], queryFn: api.authSettings, staleTime: Infinity });
   const digits = phoneDigits(phone);
   const { data: check } = useQuery({ ...phoneCheck(digits), enabled: entering && isWholePhone(digits) });
-  // Until a whole number is typed, a device where someone signed in before starts with the short form
-  const isNew = entering && (check ? !check.registered : !signedInBefore());
+  // The typed number decides; until it is whole, the button that opened the page does
+  const isNew = entering && (check ? !check.registered : mode === 'register');
   const withParams = (path: string) => `${path}${params.size ? `?${params}` : ''}`;
   const uiLanguage = toUpperLang(lang);
 
@@ -122,7 +122,7 @@ export function AuthPage({ mode }: { mode: 'enter' | 'forgot' }) {
     );
   }
   return (
-    <AuthCard title={t(entering ? 'auth.enterTitle' : 'auth.forgotTitle')} onSubmit={(e) => { e.preventDefault(); start.mutate(); }}>
+    <AuthCard title={t(isNew ? 'nav.register' : entering ? 'nav.login' : 'auth.forgotTitle')} onSubmit={(e) => { e.preventDefault(); start.mutate(); }}>
       <Typography color="text.secondary" sx={{ textAlign: 'center' }}>{t(isNew ? 'auth.newHint' : entering ? 'auth.enterHint' : 'auth.forgotHint')}</Typography>
       <TextField required type="tel" label={t('common.phone')} helperText={t('auth.phoneHint')} value={phone} onChange={(e) => { setPhone(e.target.value); start.reset(); }} placeholder="050-1234567" autoComplete="username" slotProps={{ htmlInput: { maxLength: 25, dir: 'ltr' } }} />
       <Collapse in={isNew} unmountOnExit>
@@ -144,6 +144,12 @@ export function AuthPage({ mode }: { mode: 'enter' | 'forgot' }) {
       {entering && !isNew && <MuiLink component={Link} to={withParams('/forgot')} sx={{ alignSelf: 'flex-start' }}>{t('auth.forgot')}</MuiLink>}
       {start.error && <Alert severity="error">{errorText(start.error)}</Alert>}
       <Button type="submit" variant="contained" size="large" loading={start.isPending}>{t(entering ? 'auth.submitEnter' : 'auth.sendCode')}</Button>
+      {entering && !check && (
+        <Typography sx={{ textAlign: 'center' }}>
+          {t(isNew ? 'auth.haveAccount' : 'auth.noAccount')}{' '}
+          <MuiLink component={Link} to={withParams(isNew ? '/login' : '/register')} replace>{t(isNew ? 'nav.login' : 'nav.register')}</MuiLink>
+        </Typography>
+      )}
       {!entering && <MuiLink component={Link} to={withParams('/login')} replace sx={{ alignSelf: 'center' }}>{t('auth.back')}</MuiLink>}
     </AuthCard>
   );
