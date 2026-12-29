@@ -33,7 +33,9 @@ scripts/make-icons.mjs   PNG icons from public/favicon.svg
 |---|---|---|
 | `/` | everyone | Welcome and how it works |
 | `/search` | everyone | Filters and results; sending a request needs an account |
-| `/register`, `/login` | everyone | |
+| `/register` | everyone | Details, then the code sent to the phone |
+| `/login` | everyone | Phone and password, no code |
+| `/forgot` | everyone | Code to the phone and a new password |
 | `/profile` | signed in | All details, editable at any time; phone notifications |
 | `/calendar` | cleaner | Month view, visits, days off |
 | `/bookings` | signed in | Waiting, agreed, history; contacts and map after agreement |
@@ -42,6 +44,7 @@ scripts/make-icons.mjs   PNG icons from public/favicon.svg
 ## Architecture
 
 - **The header is always visible.** It becomes compact when scrolling down and full when scrolling up. It is fixed over a space of constant height, so the page does not move when the header shrinks. On small screens the motto has its own line. Round buttons jump to the top and bottom.
+- **Phone codes**: phones that support it suggest the code from the SMS by themselves. A new code can be requested after a minute. When the server is in SMS test mode, the code is shown on the screen.
 - **Search filters live in the address bar**, so they survive going back, sharing and signing in.
 - **New notifications** are checked every 20 seconds while the app is open; push covers the time when it is closed.
 - **Google Maps** uses the free embedded map without an API key. It is shown only to a cleaning lady who agreed.
@@ -92,4 +95,5 @@ Set the image and host name in `k8s/web.yaml`, then `kubectl apply -f k8s/web.ya
 | Old version after an update | Close and reopen the app; it updates itself |
 | No notification button on iPhone | Add the app to the Home Screen first |
 | "The server is not set up for phone notifications" | Set the VAPID keys in zoheret-api |
+| A yellow "Test mode" box shows the code | The server has `SMS_PROVIDER=test`; see the zoheret-api README for real SMS |
 | Port 5175 is busy | Stop the other program, or change it in `vite.config.ts` and the API's `CORS_ORIGINS` |

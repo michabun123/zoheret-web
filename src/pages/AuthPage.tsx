@@ -4,10 +4,10 @@ import VisibilityOffRoundedIcon from '@mui/icons-material/VisibilityOffRounded';
 import VisibilityRoundedIcon from '@mui/icons-material/VisibilityRounded';
 import { Alert, Box, Button, Card, Checkbox, Collapse, FormControlLabel, IconButton, InputAdornment, Link as MuiLink, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { useMutation } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { api, toUpperLang } from '../api';
+import { api, toUpperLang, type SentCode } from '../api';
 import { useAuth } from '../auth';
 import { Logo } from '../components/Brand';
 import { useErrorText } from '../components/Toast';
@@ -15,7 +15,7 @@ import { safeNext } from '../format';
 import { setLang, useLang } from '../i18n';
 import type { Role, UiLang } from '../types';
 
-export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
+export function AuthPage({ mode }: { mode: 'login' | 'register' | 'forgot' }) {
   const { t } = useTranslation();
   const lang = useLang();
   const { user, signIn } = useAuth();
@@ -30,13 +30,21 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [whatsapp, setWhatsapp] = useState('');
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
+  const [code, setCode] = useState('');
+  const [sent, setSent] = useState<SentCode | null>(null);
   const registering = mode === 'register';
-  const other = `${registering ? '/login' : '/register'}${params.size ? `?${params}` : ''}`;
+  const withParams = (path: string) => `${path}${params.size ? `?${params}` : ''}`;
+  const uiLanguage = toUpperLang(lang);
+
+  const send = useMutation({
+    mutationFn: () => api.sendCode({ phone, purpose: registering ? 'REGISTER' : 'RESET_PASSWORD', uiLanguage }),
+    onSuccess: (answer) => { setSent(answer); setCode(''); submit.reset(); },
+  });
 
   const submit = useMutation({
     mutationFn: () => registering
-      ? api.register({ role, name, phone, whatsapp: sameWhatsapp ? '' : whatsapp, password, uiLanguage: toUpperLang(lang) })
-      : api.login(phone, password),
+      ? api.register({ role, name, phone, whatsapp: sameWhatsapp ? '' : whatsapp, password, uiLanguage, code })
+      : mode === 'forgot' ? api.resetPassword({ phone, code, password }) : api.login(phone, password),
     onSuccess: (session) => {
       if (!registering) setLang(session.user.uiLanguage.toLowerCase() as UiLang);
       // New people first fill in their city, prices or home
@@ -46,14 +54,37 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   });
   if (user && !submit.isSuccess) return <Navigate to={next ?? '/'} replace />;
 
-  const onSubmit = (e: FormEvent) => { e.preventDefault(); submit.mutate(); };
-  return (
-    <Card sx={{ maxWidth: 480, mx: 'auto', p: { xs: 2.5, sm: 4 } }}>
-      <Stack spacing={1.5} sx={{ alignItems: 'center', mb: 3 }}>
-        <Logo size={64} />
-        <Typography variant="h5" component="h1">{t(registering ? 'auth.registerTitle' : 'auth.loginTitle')}</Typography>
+  // Registration and a new password first need a code; signing in does not
+  const askCode = mode !== 'login' && !sent;
+  const onSubmit = (e: FormEvent) => { e.preventDefault(); if (askCode) send.mutate(); else submit.mutate(); };
+  const failure = askCode ? send.error : (submit.error ?? send.error);
+  const passwordField = (
+    <TextField required type={visible ? 'text' : 'password'} label={t(mode === 'forgot' ? 'auth.newPassword' : 'common.password')} value={password} onChange={(e) => setPassword(e.target.value)}
+      helperText={mode === 'login' ? undefined : t('auth.passwordHint')} autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+      slotProps={{
+        htmlInput: { minLength: mode === 'login' ? undefined : 8, maxLength: 72, dir: 'ltr' },
+        input: { endAdornment: <InputAdornment position="end"><IconButton aria-label={t('auth.showPassword')} aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? <VisibilityOffRoundedIcon /> : <VisibilityRoundedIcon />}</IconButton></InputAdornment> },
+      }} />
+  );
+
+  if (sent) return (
+    <AuthCard title={t('auth.codeTitle')} onSubmit={onSubmit}>
+      <Typography sx={{ textAlign: 'center' }}>{t(sent.channel === 'CALL' ? 'auth.codeCall' : 'auth.codeSms')} <Box component="bdi" dir="ltr" sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{phone}</Box></Typography>
+      {sent.testCode && <Alert severity="warning">{t('auth.testMode')} <strong dir="ltr">{sent.testCode}</strong></Alert>}
+      <TextField required autoFocus label={t('auth.codeLabel')} helperText={t('auth.codeValid', { n: sent.validMinutes })} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+        autoComplete="one-time-code" slotProps={{ htmlInput: { inputMode: 'numeric', minLength: 6, dir: 'ltr', style: { textAlign: 'center', fontSize: '1.5rem', letterSpacing: '.4em', fontWeight: 600 } } }} />
+      {mode === 'forgot' && passwordField}
+      {failure && <Alert severity="error">{errorText(failure)}</Alert>}
+      <Button type="submit" variant="contained" size="large" loading={submit.isPending}>{t(registering ? 'auth.confirm' : 'auth.savePassword')}</Button>
+      <Stack direction="row" sx={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
+        <Button onClick={() => { setSent(null); send.reset(); submit.reset(); }}>{t('auth.changePhone')}</Button>
+        <ResendButton key={send.submittedAt} seconds={sent.resendAfterSeconds} loading={send.isPending} onClick={() => send.mutate()} />
       </Stack>
-      <Stack component="form" spacing={2.25} onSubmit={onSubmit}>
+    </AuthCard>
+  );
+  return (
+    <AuthCard title={t(registering ? 'auth.registerTitle' : mode === 'forgot' ? 'auth.forgotTitle' : 'auth.loginTitle')} onSubmit={onSubmit}>
+        {mode === 'forgot' && <Typography color="text.secondary" sx={{ textAlign: 'center' }}>{t('auth.forgotHint')}</Typography>}
         {registering && (
           <>
             <ToggleButtonGroup exclusive fullWidth color="primary" value={role} onChange={(_, v) => v && setRole(v)}>
@@ -77,19 +108,38 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             </Collapse>
           </Box>
         )}
-        <TextField required type={visible ? 'text' : 'password'} label={t('common.password')} value={password} onChange={(e) => setPassword(e.target.value)}
-          helperText={registering ? t('auth.passwordHint') : undefined} autoComplete={registering ? 'new-password' : 'current-password'}
-          slotProps={{
-            htmlInput: { minLength: registering ? 8 : undefined, maxLength: 72, dir: 'ltr' },
-            input: { endAdornment: <InputAdornment position="end"><IconButton aria-label={t('auth.showPassword')} aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? <VisibilityOffRoundedIcon /> : <VisibilityRoundedIcon />}</IconButton></InputAdornment> },
-          }} />
-        {submit.isError && <Alert severity="error">{errorText(submit.error)}</Alert>}
-        <Button type="submit" variant="contained" size="large" loading={submit.isPending}>{t(registering ? 'auth.submitRegister' : 'auth.submitLogin')}</Button>
+        {mode !== 'forgot' && passwordField}
+        {mode === 'login' && <MuiLink component={Link} to={withParams('/forgot')} sx={{ alignSelf: 'flex-start' }}>{t('auth.forgot')}</MuiLink>}
+        {failure && <Alert severity="error">{errorText(failure)}</Alert>}
+        <Button type="submit" variant="contained" size="large" loading={send.isPending || submit.isPending}>{t(registering ? 'auth.submitRegister' : mode === 'forgot' ? 'auth.sendCode' : 'auth.submitLogin')}</Button>
         <Typography sx={{ textAlign: 'center' }}>
-          {t(registering ? 'auth.haveAccount' : 'auth.noAccount')}{' '}
-          <MuiLink component={Link} to={other} replace>{t(registering ? 'nav.login' : 'nav.register')}</MuiLink>
+          {t(mode === 'login' ? 'auth.noAccount' : 'auth.haveAccount')}{' '}
+          <MuiLink component={Link} to={withParams(mode === 'login' ? '/register' : '/login')} replace>{t(mode === 'login' ? 'nav.register' : 'nav.login')}</MuiLink>
         </Typography>
+    </AuthCard>
+  );
+}
+
+function AuthCard({ title, onSubmit, children }: { title: string; onSubmit: (e: FormEvent) => void; children: ReactNode }) {
+  return (
+    <Card sx={{ maxWidth: 480, mx: 'auto', p: { xs: 2.5, sm: 4 } }}>
+      <Stack spacing={1.5} sx={{ alignItems: 'center', mb: 3 }}>
+        <Logo size={64} />
+        <Typography variant="h5" component="h1">{title}</Typography>
       </Stack>
+      <Stack component="form" spacing={2.25} onSubmit={onSubmit}>{children}</Stack>
     </Card>
   );
+}
+
+/** Counts down before another paid message may be asked for. */
+function ResendButton({ seconds, loading, onClick }: { seconds: number; loading: boolean; onClick: () => void }) {
+  const { t } = useTranslation();
+  const [left, setLeft] = useState(seconds);
+  useEffect(() => {
+    const end = Date.now() + seconds * 1000;
+    const timer = setInterval(() => setLeft(Math.max(0, Math.ceil((end - Date.now()) / 1000))), 500);
+    return () => clearInterval(timer);
+  }, [seconds]);
+  return <Button disabled={left > 0} loading={loading} onClick={onClick}>{left > 0 ? t('auth.resendIn', { n: left }) : t('auth.resend')}</Button>;
 }

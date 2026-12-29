@@ -39,6 +39,7 @@ export default function App() {
         <Route path="/search" element={<SearchPage />} />
         <Route path="/login" element={<AuthPage key="login" mode="login" />} />
         <Route path="/register" element={<AuthPage key="register" mode="register" />} />
+        <Route path="/forgot" element={<AuthPage key="forgot" mode="forgot" />} />
         <Route path="/profile" element={<Private><ProfilePage /></Private>} />
         <Route path="/calendar" element={<Private role="CLEANER"><CalendarPage /></Private>} />
         <Route path="/bookings/:id?" element={<Private><BookingsPage /></Private>} />

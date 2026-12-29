@@ -41,14 +41,19 @@ const read = <T>(path: string) => call<T>('GET', path);
 const write = async <T>(method: string, path: string, body?: unknown) =>
   (await call<{ data: T }>(method, path, body)).data;
 
+/** testCode is present only when the server runs in SMS test mode. */
+export interface SentCode { channel: 'SMS' | 'CALL'; validMinutes: number; resendAfterSeconds: number; testCode: string | null }
+
 export interface BookingInput {
   cleanerId: string; cityCode: string; address: string; latitude: number | null; longitude: number | null;
   startDate: string; startTime: string; durationMinutes: number; frequency: string; note: string;
 }
 
 export const api = {
-  register: (b: { role: Role; name: string; phone: string; whatsapp: string; password: string; uiLanguage: string }) =>
+  register: (b: { role: Role; name: string; phone: string; whatsapp: string; password: string; uiLanguage: string; code: string }) =>
     write<Session>('POST', '/auth/register', b),
+  sendCode: (b: { phone: string; purpose: 'REGISTER' | 'RESET_PASSWORD'; uiLanguage: string }) => write<SentCode>('POST', '/auth/codes', b),
+  resetPassword: (b: { phone: string; code: string; password: string }) => write<Session>('POST', '/auth/password-reset', b),
   login: (phone: string, password: string) => write<Session>('POST', '/auth/login', { phone, password }),
   me: () => read<User>('/me'),
   updateMe: (b: { name: string; whatsapp: string; uiLanguage: string }) => write<User>('PUT', '/me', b),
