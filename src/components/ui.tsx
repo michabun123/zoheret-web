@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LANGUAGES, type Language } from '../types';
 import { SparkleMark } from './Brand';
+import { Flag } from './Flag';
 import { useErrorText } from './Toast';
 
 /** Round tinted icon that marks a section or a row. */
@@ -103,10 +104,6 @@ export function TimeSelect({ label, value, onChange, options, allowEmpty, size }
   );
 }
 
-const LETTERS: Record<Language, string> = {
-  HEBREW: 'עב', RUSSIAN: 'RU', ENGLISH: 'EN', UKRAINIAN: 'UA', ROMANIAN: 'RO', GERMAN: 'DE', FRENCH: 'FR', YIDDISH: 'ײ',
-};
-
 export function LanguagePicker({ value, onChange }: { value: Language[]; onChange: (v: Language[]) => void }) {
   const { t } = useTranslation();
   return (
@@ -114,8 +111,8 @@ export function LanguagePicker({ value, onChange }: { value: Language[]; onChang
       {LANGUAGES.map((l) => {
         const on = value.includes(l);
         return (
-          <Chip key={l} label={t(`lang.${l}`)} avatar={<Avatar>{LETTERS[l]}</Avatar>} color={on ? 'primary' : 'default'}
-            variant={on ? 'filled' : 'outlined'} aria-pressed={on} sx={{ height: 40 }}
+          <Chip key={l} label={t(`lang.${l}`)} icon={<Flag of={l} />} color={on ? 'primary' : 'default'}
+            variant={on ? 'filled' : 'outlined'} aria-pressed={on} sx={{ height: 40, paddingInlineStart: '12px' }}
             onClick={() => onChange(on ? value.filter((x) => x !== l) : [...value, l])} />
         );
       })}
@@ -127,7 +124,7 @@ export function LanguageList({ value }: { value: Language[] }) {
   const { t } = useTranslation();
   return (
     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
-      {value.map((l) => <Chip key={l} size="small" label={t(`lang.${l}`)} avatar={<Avatar>{LETTERS[l]}</Avatar>} />)}
+      {value.map((l) => <Chip key={l} size="small" label={t(`lang.${l}`)} icon={<Flag of={l} width={20} />} sx={{ paddingInlineStart: '8px' }} />)}
     </Box>
   );
 }

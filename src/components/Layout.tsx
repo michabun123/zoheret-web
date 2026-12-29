@@ -11,7 +11,6 @@ import LoginRoundedIcon from '@mui/icons-material/LoginRounded';
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import NotificationsRoundedIcon from '@mui/icons-material/NotificationsRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
-import TranslateRoundedIcon from '@mui/icons-material/TranslateRounded';
 import { AppBar, Badge, BottomNavigation, BottomNavigationAction, Box, Button, Container, Fab, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Paper, Stack, Tooltip, Typography, Zoom, alpha, useMediaQuery, useTheme } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -23,6 +22,7 @@ import { UI_LANGS, setLang, useLang } from '../i18n';
 import { useMode } from '../theme';
 import type { UiLang } from '../types';
 import { Logo } from './Brand';
+import { Flag } from './Flag';
 import { useToast } from './Toast';
 
 interface ScrollState { compact: boolean; canUp: boolean; canDown: boolean }
@@ -133,7 +133,7 @@ export function Layout({ children }: { children: ReactNode }) {
               </Stack>
             )}
             <Tooltip title={t('nav.language')}>
-              <IconButton onClick={(e) => setLangAnchor(e.currentTarget)} aria-label={t('nav.language')} aria-haspopup="menu"><TranslateRoundedIcon /></IconButton>
+              <IconButton onClick={(e) => setLangAnchor(e.currentTarget)} aria-label={t('nav.language')} aria-haspopup="menu"><Flag of={lang} /></IconButton>
             </Tooltip>
             <Tooltip title={t(dark ? 'nav.light' : 'nav.dark')}>
               <IconButton onClick={toggle} aria-label={t(dark ? 'nav.light' : 'nav.dark')}>{dark ? <LightModeRoundedIcon sx={{ color: 'secondary.main' }} /> : <DarkModeRoundedIcon />}</IconButton>
@@ -159,8 +159,9 @@ export function Layout({ children }: { children: ReactNode }) {
       <Menu anchorEl={langAnchor} open={!!langAnchor} onClose={() => setLangAnchor(null)}>
         {UI_LANGS.map((l) => (
           <MenuItem key={l.code} selected={l.code === lang} onClick={() => chooseLang(l.code)} lang={l.code}>
-            <ListItemIcon>{l.code === lang && <CheckRoundedIcon color="primary" />}</ListItemIcon>
+            <ListItemIcon><Flag of={l.code} width={27} /></ListItemIcon>
             <ListItemText>{l.label}</ListItemText>
+            <CheckRoundedIcon color="primary" sx={{ marginInlineStart: 2, visibility: l.code === lang ? 'visible' : 'hidden' }} />
           </MenuItem>
         ))}
       </Menu>

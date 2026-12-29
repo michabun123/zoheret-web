@@ -49,6 +49,7 @@ scripts/make-icons.mjs   PNG icons from public/favicon.svg
 - **New notifications** are checked every 20 seconds while the app is open; push covers the time when it is closed.
 - **Google Maps** uses the free embedded map without an API key. It is shown only to a cleaning lady who agreed.
 - **The token is kept in localStorage**, protected by a strict Content-Security-Policy in nginx.
+- **Flags** beside languages are drawn in `components/Flag.tsx`, because Windows shows flag emojis as letters. English uses the British flag; Yiddish shows letters, as it belongs to no country.
 - **A city missing from the list** can be added in the city field. It then has the same name in all three languages.
 
 ## API reference
