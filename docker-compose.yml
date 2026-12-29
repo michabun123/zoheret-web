@@ -6,5 +6,6 @@ services:
     image: zoheret-web
     environment:
       API_UPSTREAM: ${API_UPSTREAM:-http://host.docker.internal:8090}
+      SITE_PASSWORD: ${SITE_PASSWORD:-}
     extra_hosts: ["host.docker.internal:host-gateway"]
-    ports: ["8091:8080"]
+    ports: ["${WEB_PORT:-8091}:8080"]

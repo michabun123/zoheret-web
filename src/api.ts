@@ -35,6 +35,8 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
   }
   const json = await response.json().catch(() => null);
   if (!response.ok) {
+    // The demo site's shared password was changed or its cookie is gone
+    if (json?.code === 'GATE') window.location.assign('/enter');
     if (response.status === 401 && headers.Authorization) onSignedOut();
     throw new ApiError(response.status, json?.code ?? 'INTERNAL');
   }

@@ -1,5 +1,10 @@
+# Written at start by nginx/gate.sh: $gate_closed is 1 when the site has a password and the visitor has not entered it
+include /tmp/gate-map.conf;
+limit_req_zone $server_name zone=gate:1m rate=2r/s;
+
 server {
     listen 8080;
+    absolute_redirect off;
     root /usr/share/nginx/html;
     server_tokens off;
     gzip on;
@@ -13,7 +18,19 @@ server {
 
     location = /healthz { access_log off; return 200 "ok"; }
 
+    # Password attempts are limited for all visitors together, because they arrive from the load balancer's address
+    location = /enter {
+        limit_req zone=gate burst=10 nodelay;
+        limit_req_status 429;
+        include /tmp/gate-enter.conf;
+        add_header Cache-Control no-store always;
+        default_type text/html;
+        alias /usr/share/nginx/enter.html;
+    }
+
     location /api/ {
+        default_type application/json;
+        if ($gate_closed) { return 403 '{"code":"GATE"}'; }
         proxy_pass ${API_UPSTREAM};
         proxy_set_header Host $host;
         # Same site for the browser, so the API's cross-origin check must not see a foreign origin.
@@ -25,6 +42,12 @@ server {
     # File names contain a hash, so they never change
     location /assets/ { expires 1y; try_files $uri =404; }
 
-    # The page and the service worker are always checked for a new version
-    location / { expires -1; try_files $uri /index.html; }
+    # Browsers fetch these without cookies, and they hold nothing private
+    location ~* ^/[^/]+\.(js|webmanifest|png|ico|svg)$ { expires -1; try_files $uri =404; }
+
+    # The page is always checked for a new version
+    location / {
+        if ($gate_closed) { return 302 /enter; }
+        expires -1; try_files $uri /index.html;
+    }
 }

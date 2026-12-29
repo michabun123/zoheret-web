@@ -45,6 +45,7 @@ scripts/make-icons.mjs   makes all icons and page pictures from art/: npm run ic
 
 - **The header is always visible.** It becomes compact when scrolling down and full when scrolling up. It is fixed over a space of constant height, so the page does not move when the header shrinks. On small screens the motto has its own line. Round buttons jump to the top and bottom.
 - **One page signs in and registers.** Once a whole number is typed, the page asks the server whether it is registered (`POST /auth/phone`). A known number needs only its password. A new one also chooses client or cleaning lady and types the password twice. Before that, `/register` shows the full form and `/login` the short one.
+- **The shared password** (`nginx/gate.sh`) is asked once per device at `/enter` and remembered in a cookie. A cookie is used because the API already needs the `Authorization` header for its own sign-in.
 - **Phone codes**: phones that support it suggest the code from the SMS by themselves. A new code can be requested after a minute. When the server is in SMS test mode, the code is shown on the screen.
 - **Search filters live in the address bar**, so they survive going back, sharing and signing in.
 - **New notifications** are checked every 20 seconds while the app is open; push covers the time when it is closed.
@@ -68,6 +69,7 @@ None. The browser keeps the token and user in sessionStorage; the language, them
 |---|---|---|---|
 | `VITE_API_URL` | build | empty (same address) | Only if the API has a different address; also allow it in the CSP in `nginx.conf.template` |
 | `API_UPSTREAM` | container | `http://host.docker.internal:8090` | Where nginx sends `/api` |
+| `SITE_PASSWORD` | container | empty | One shared password in front of the whole site, user name `demo`. Use it while SMS codes are shown on the screen. Empty = open |
 
 ## Running locally
 
@@ -86,6 +88,10 @@ The service worker, and so phone notifications, exist in the production build on
 
 `docker compose up -d --build` serves the production build at http://localhost:8091.
 
+## AWS
+
+Both projects run together at https://orderaclean.mnjlabs.com. The scripts and the guide are in `zoheret-api/deploy/aws`.
+
 ## Kubernetes
 
 Set the image and host name in `k8s/web.yaml`, then `kubectl apply -f k8s/web.yaml`. HTTPS is required for notifications, location and installing. The manifests have not been run on a cluster yet.
@@ -94,6 +100,7 @@ Set the image and host name in `k8s/web.yaml`, then `kubectl apply -f k8s/web.ya
 
 | Problem | Solution |
 |---|---|
+| The browser asks for a user name and password | The site has `SITE_PASSWORD`: user name `demo` |
 | "No connection to the server" | Start zoheret-api on port 8090 |
 | Old version after an update | Close and reopen the app; it updates itself |
 | No notification button on iPhone | Add the app to the Home Screen first |
