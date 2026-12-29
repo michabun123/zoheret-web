@@ -32,9 +32,9 @@ scripts/make-icons.mjs   makes all icons and page pictures from art/: npm run ic
 
 | Path | Who | What |
 |---|---|---|
-| `/` | everyone | Welcome and how it works |
+| `/` | everyone | New people choose "I am a client" or "I clean", which opens registration; signed-in people see their shortcuts. Below: how it works |
 | `/search` | everyone | Filters and results; sending a request needs an account |
-| `/register` | everyone | Details, then the code sent to the phone |
+| `/register` | everyone | Details with a hint in each field, then the code sent to the phone. Passwords need 8 characters, or 4 in SMS test mode |
 | `/login` | everyone | Phone and password, no code |
 | `/forgot` | everyone | Code to the phone and a new password |
 | `/profile` | signed in | All details, editable at any time; phone notifications |

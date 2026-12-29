@@ -1,7 +1,7 @@
 import VisibilityOffRoundedIcon from '@mui/icons-material/VisibilityOffRounded';
 import VisibilityRoundedIcon from '@mui/icons-material/VisibilityRounded';
 import { Alert, Box, Button, Card, Checkbox, Collapse, FormControlLabel, IconButton, InputAdornment, Link as MuiLink, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
@@ -33,6 +33,8 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' | 'forgot' }) {
   const [code, setCode] = useState('');
   const [sent, setSent] = useState<SentCode | null>(null);
   const registering = mode === 'register';
+  const { data: settings } = useQuery({ queryKey: ['auth-settings'], queryFn: api.authSettings, enabled: mode !== 'login', staleTime: Infinity });
+  const minPassword = settings?.smsTestMode ? 4 : 8;
   const withParams = (path: string) => `${path}${params.size ? `?${params}` : ''}`;
   const uiLanguage = toUpperLang(lang);
 
@@ -60,9 +62,9 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' | 'forgot' }) {
   const failure = askCode ? send.error : (submit.error ?? send.error);
   const passwordField = (
     <TextField required type={visible ? 'text' : 'password'} label={t(mode === 'forgot' ? 'auth.newPassword' : 'common.password')} value={password} onChange={(e) => setPassword(e.target.value)}
-      helperText={mode === 'login' ? undefined : t('auth.passwordHint')} autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+      helperText={mode === 'login' ? undefined : t(settings?.smsTestMode ? 'auth.passwordHintTest' : 'auth.passwordHint')} autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
       slotProps={{
-        htmlInput: { minLength: mode === 'login' ? undefined : 8, maxLength: 72, dir: 'ltr' },
+        htmlInput: { minLength: mode === 'login' ? undefined : minPassword, maxLength: 72, dir: 'ltr' },
         input: { endAdornment: <InputAdornment position="end"><IconButton aria-label={t('auth.showPassword')} aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? <VisibilityOffRoundedIcon /> : <VisibilityRoundedIcon />}</IconButton></InputAdornment> },
       }} />
   );
@@ -96,10 +98,10 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' | 'forgot' }) {
                 </ToggleButton>
               ))}
             </ToggleButtonGroup>
-            <TextField required label={t('common.name')} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" slotProps={{ htmlInput: { maxLength: 80, dir: 'auto' } }} />
+            <TextField required label={t('common.name')} helperText={t('auth.nameHint')} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" slotProps={{ htmlInput: { maxLength: 80, dir: 'auto' } }} />
           </>
         )}
-        <TextField required type="tel" label={t('common.phone')} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="050-1234567" autoComplete={registering ? 'tel' : 'username'} slotProps={{ htmlInput: { maxLength: 25, dir: 'ltr' } }} />
+        <TextField required type="tel" label={t('common.phone')} helperText={registering ? t('auth.phoneHint') : undefined} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="050-1234567" autoComplete={registering ? 'tel' : 'username'} slotProps={{ htmlInput: { maxLength: 25, dir: 'ltr' } }} />
         {registering && (
           <Box>
             <FormControlLabel control={<Checkbox checked={sameWhatsapp} onChange={(e) => setSame(e.target.checked)} />} label={t('auth.sameWhatsapp')} />

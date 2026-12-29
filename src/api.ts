@@ -52,6 +52,7 @@ export interface BookingInput {
 export const api = {
   register: (b: { role: Role; name: string; phone: string; whatsapp: string; password: string; uiLanguage: string; code: string }) =>
     write<Session>('POST', '/auth/register', b),
+  authSettings: () => read<{ smsTestMode: boolean }>('/auth/settings'),
   sendCode: (b: { phone: string; purpose: 'REGISTER' | 'RESET_PASSWORD'; uiLanguage: string }) => write<SentCode>('POST', '/auth/codes', b),
   resetPassword: (b: { phone: string; code: string; password: string }) => write<Session>('POST', '/auth/password-reset', b),
   login: (phone: string, password: string) => write<Session>('POST', '/auth/login', { phone, password }),

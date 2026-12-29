@@ -3,8 +3,9 @@ export const he = {
   nav: { home: 'בית', search: 'חיפוש', bookings: 'הזמנות', requests: 'בקשות', calendar: 'יומן', profile: 'הפרופיל שלי', profileShort: 'פרופיל', notifications: 'התראות', login: 'כניסה', logout: 'יציאה', register: 'הרשמה', language: 'שפה', dark: 'מצב כהה', light: 'מצב בהיר', up: 'למעלה', down: 'למטה' },
   common: { save: 'שמירה', saved: 'נשמר', cancel: 'ביטול', close: 'סגירה', remove: 'הסרה', retry: 'לנסות שוב', any: 'לא משנה', hours: '{{n}} שעות', perHour: 'לשעה', transport: 'נסיעות', noTransport: 'ללא תוספת נסיעות', optional: 'לא חובה', increase: 'להוסיף', decrease: 'להפחית', from: 'משעה', to: 'עד שעה', phone: 'טלפון', whatsapp: 'וואטסאפ', name: 'שם', password: 'סיסמה', city: 'עיר', address: 'כתובת', date: 'תאריך', time: 'שעה', duration: 'משך', frequency: 'תדירות', languages: 'שפות', notFound: 'הדף לא נמצא' },
   home: {
+    who: 'נרשמים בדקה. מי את/ה?', browse: 'קודם להציץ בחיפוש, בלי הרשמה',
     title: 'מנקה שתתאים בדיוק לך', subtitle: 'בוחרים עיר, שעה ותדירות, רואים מחיר מראש ושולחים בקשה למנקה עצמאית. בלי תיווך.',
-    find: 'חיפוש מנקה', join: 'אני מנקה, להצטרף', how: 'איך זה עובד',
+    find: 'חיפוש מנקה', how: 'איך זה עובד',
     clientTab: 'ללקוחות', cleanerTab: 'למנקות',
     c1t: 'מחפשים', c1: 'בוחרים עיר, יום, שעה ותדירות', c2t: 'שולחים בקשה', c2: 'המנקה מקבלת התראה באפליקציה', c3t: 'מתחילים', c3: 'היא מאשרת, והטלפון שלה נפתח לך',
     w1t: 'נרשמת', w1: 'ערים, שפות והמחיר שלך בכל עיר', w2t: 'מקבלת בקשות', w2: 'רק בשעות שסימנת ביומן', w3t: 'מאשרת', w3: 'שם, טלפון ומיקום במפה נפתחים אלייך',
@@ -12,7 +13,7 @@ export const he = {
   },
   auth: {
     loginTitle: 'טוב לראות אותך שוב', registerTitle: 'נעים להכיר', iAmCleaner: 'אני מנקה', iAmCleanerHint: 'לקבל עבודות', iAmClient: 'אני לקוח/ה', iAmClientHint: 'למצוא מנקה',
-    sameWhatsapp: 'הוואטסאפ באותו מספר', passwordHint: 'לפחות 8 תווים', showPassword: 'להציג סיסמה', submitLogin: 'כניסה', submitRegister: 'המשך', noAccount: 'עוד לא נרשמת?', haveAccount: 'כבר יש לך חשבון?', forgot: 'שכחת סיסמה?', forgotTitle: 'בחירת סיסמה חדשה', forgotHint: 'נשלח קוד לטלפון, ואז אפשר לבחור סיסמה חדשה.', sendCode: 'לשלוח לי קוד', newPassword: 'סיסמה חדשה', codeTitle: 'מה הקוד?', codeSms: 'שלחנו קוד בהודעה למספר', codeCall: 'תגיע שיחה עם קוד למספר', codeLabel: 'קוד בן 6 ספרות', codeValid: 'הקוד בתוקף {{n}} דקות', resend: 'לשלוח קוד חדש', resendIn: 'קוד חדש בעוד {{n}} שניות', changePhone: 'לתקן את המספר', confirm: 'אישור', savePassword: 'לשמור ולהיכנס', testMode: 'מצב בדיקה: לא נשלחה הודעה. הקוד הוא',
+    sameWhatsapp: 'הוואטסאפ באותו מספר', passwordHint: 'לפחות 8 תווים', passwordHintTest: 'מצב בדיקה: מספיקים 4 תווים, למשל demo', nameHint: 'איך לקרוא לך? שם פרטי מספיק', phoneHint: 'מספר ישראלי, למשל 050-1234567. נשלח אליו קוד', showPassword: 'להציג סיסמה', submitLogin: 'כניסה', submitRegister: 'המשך', noAccount: 'עוד לא נרשמת?', haveAccount: 'כבר יש לך חשבון?', forgot: 'שכחת סיסמה?', forgotTitle: 'בחירת סיסמה חדשה', forgotHint: 'נשלח קוד לטלפון, ואז אפשר לבחור סיסמה חדשה.', sendCode: 'לשלוח לי קוד', newPassword: 'סיסמה חדשה', codeTitle: 'מה הקוד?', codeSms: 'שלחנו קוד בהודעה למספר', codeCall: 'תגיע שיחה עם קוד למספר', codeLabel: 'קוד בן 6 ספרות', codeValid: 'הקוד בתוקף {{n}} דקות', resend: 'לשלוח קוד חדש', resendIn: 'קוד חדש בעוד {{n}} שניות', changePhone: 'לתקן את המספר', confirm: 'אישור', savePassword: 'לשמור ולהיכנס', testMode: 'מצב בדיקה: לא נשלחה הודעה. הקוד הוא',
   },
   profile: {
     account: 'פרטים אישיים', phoneFixed: 'הטלפון משמש לכניסה', cleanerIntro: 'כל מה שכאן מופיע בחיפוש, חוץ מהטלפון', clientIntro: 'הפרטים ימולאו לבד בכל חיפוש ובקשה',

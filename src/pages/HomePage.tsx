@@ -1,4 +1,3 @@
-import CleaningServicesRoundedIcon from '@mui/icons-material/CleaningServicesRounded';
 import EventAvailableRoundedIcon from '@mui/icons-material/EventAvailableRounded';
 import HandshakeRoundedIcon from '@mui/icons-material/HandshakeRounded';
 import LocationOnRoundedIcon from '@mui/icons-material/LocationOnRounded';
@@ -9,14 +8,43 @@ import PersonAddRoundedIcon from '@mui/icons-material/PersonAddRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import SendRoundedIcon from '@mui/icons-material/SendRounded';
 import TranslateRoundedIcon from '@mui/icons-material/TranslateRounded';
-import { Box, Button, Card, Stack, ToggleButton, ToggleButtonGroup, Typography, alpha } from '@mui/material';
+import { Box, Button, Card, CardActionArea, Link as MuiLink, Stack, ToggleButton, ToggleButtonGroup, Typography, alpha } from '@mui/material';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth';
+import cleanerPicture from '../assets/cleaner.webp';
+import clientPicture from '../assets/client.webp';
 import { HeroArt } from '../components/Brand';
 import { IconBadge } from '../components/ui';
 import type { Role } from '../types';
+
+/** The first screen for new people: choosing a side opens registration. */
+function Welcome() {
+  const { t } = useTranslation();
+  return (
+    <Stack component="section" sx={{
+      alignItems: 'center', textAlign: 'center', borderRadius: '32px', p: { xs: 2, sm: 4, md: 5 },
+      background: (th) => `linear-gradient(135deg, ${alpha(th.palette.primary.main, 0.16)}, ${alpha('#ffc93c', th.palette.mode === 'dark' ? 0.1 : 0.24)})`,
+    }}>
+      <Typography variant="h3" component="h1" sx={{ fontSize: { xs: '1.7rem', sm: '2.4rem', md: '2.9rem' }, lineHeight: 1.15, textWrap: 'balance' }}>{t('home.title')}</Typography>
+      <Typography sx={{ mt: 1.5, mb: 2.5, fontSize: { xs: '1.05rem', md: '1.2rem' } }}>{t('home.who')}</Typography>
+      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: { xs: 1.5, sm: 3 }, width: '100%', maxWidth: 640 }}>
+        {([['CLIENT', clientPicture, 'auth.iAmClient'], ['CLEANER', cleanerPicture, 'auth.iAmCleaner']] as const).map(([role, picture, label]) => (
+          <Card key={role}>
+            <CardActionArea component={Link} to={`/register?role=${role}`} sx={{ height: '100%', p: { xs: 1.5, sm: 3 }, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start' }}>
+              <Box component="img" src={picture} alt="" sx={{ height: { xs: 125, sm: 200 }, maxWidth: '100%', objectFit: 'contain', mb: 1.5 }} />
+              <Typography variant="h6" component="span" color="primary">{t(label)}</Typography>
+              <Typography component="span" color="text.secondary">{t(`${label}Hint`)}</Typography>
+            </CardActionArea>
+          </Card>
+        ))}
+      </Box>
+      <Typography sx={{ mt: 3 }}>{t('auth.haveAccount')} <MuiLink component={Link} to="/login" sx={{ fontWeight: 600 }}>{t('nav.login')}</MuiLink></Typography>
+      <Button component={Link} to="/search" startIcon={<SearchRoundedIcon />} sx={{ mt: 1 }}>{t('home.browse')}</Button>
+    </Stack>
+  );
+}
 
 export function HomePage() {
   const { t } = useTranslation();
@@ -33,7 +61,8 @@ export function HomePage() {
 
   return (
     <Stack spacing={{ xs: 5, md: 8 }}>
-      <Box sx={{
+      {!user && <Welcome />}
+      {user && <Box sx={{
         display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.1fr .9fr' }, gap: { xs: 2, md: 5 }, alignItems: 'center', borderRadius: '32px', p: { xs: 2.5, sm: 4, md: 6 },
         background: (th) => `linear-gradient(135deg, ${alpha(th.palette.primary.main, 0.16)}, ${alpha('#ffc93c', th.palette.mode === 'dark' ? 0.1 : 0.24)})`,
       }}>
@@ -49,15 +78,13 @@ export function HomePage() {
             ) : (
               <>
                 <Button component={Link} to="/search" variant="contained" size="large" startIcon={<SearchRoundedIcon />}>{t('home.find')}</Button>
-                {user
-                  ? <Button component={Link} to="/bookings" variant="outlined" size="large">{t('nav.bookings')}</Button>
-                  : <Button component={Link} to="/register?role=CLEANER" variant="outlined" size="large" startIcon={<CleaningServicesRoundedIcon />}>{t('home.join')}</Button>}
+                <Button component={Link} to="/bookings" variant="outlined" size="large">{t('nav.bookings')}</Button>
               </>
             )}
           </Stack>
         </Box>
         <Box sx={{ maxWidth: { xs: 300, md: 'none' }, width: '100%', mx: 'auto' }}><HeroArt /></Box>
-      </Box>
+      </Box>}
 
       <Box component="section">
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ alignItems: { sm: 'center' }, justifyContent: 'space-between', mb: 3 }}>
