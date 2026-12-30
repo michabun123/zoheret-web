@@ -9,9 +9,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api';
+import pictureHe from '../assets/booking-he.webp';
+import picture from '../assets/booking.webp';
 import { useAuth } from '../auth';
 import { BookingCard } from '../components/BookingCard';
-import { EmptyState, LoadError, Loading, PageTitle } from '../components/ui';
+import { EmptyState, LoadError, Loading, PictureTitle } from '../components/ui';
 import { ISO } from '../format';
 import type { Booking } from '../types';
 
@@ -46,7 +48,7 @@ export function BookingsPage() {
 
   return (
     <>
-      <PageTitle icon={<EventAvailableRoundedIcon />} title={t(user.role === 'CLEANER' ? 'nav.requests' : 'nav.bookings')} />
+      <PictureTitle hebrew={pictureHe} other={picture} title={t(user.role === 'CLEANER' ? 'nav.requests' : 'nav.bookings')} />
       <Tabs key={i18n.language} value={tab} onChange={(_, v) => setPicked({ id, tab: v })} variant="fullWidth" sx={{ mb: 2.5, borderBottom: 1, borderColor: 'divider' }}>
         {TABS.map((k) => <Tab key={k} value={k} icon={ICONS[k]} iconPosition={wide ? 'start' : 'top'} label={`${t(`bookings.${k}`)}${lists[k].length && k !== 'history' ? ` (${lists[k].length})` : ''}`} />)}
       </Tabs>

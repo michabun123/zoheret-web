@@ -55,7 +55,7 @@ scripts/make-icons.mjs   makes all icons and page pictures from art/: npm run ic
 - **New notifications** are checked every 20 seconds while the app is open; push covers the time when it is closed.
 - **Google Maps** uses the free embedded map without an API key. It is shown only to a cleaning lady who agreed.
 - **People sign in every time they open the app.** The token is kept in sessionStorage, so it survives a refresh but not closing the app or the tab. Phone notifications still arrive while it is closed; tapping one asks for the sign-in, then opens the request. The token is protected by a strict Content-Security-Policy in nginx.
-- **Pictures** in `src/assets` and `public` are made from `art/`, so change the original and run `npm run icons`. The search and profile pictures have Hebrew words, so Russian and English get versions without them. The cleaning lady at registration is cut from the search picture.
+- **Pictures** in `src/assets` and `public` are made from `art/`, so change the original and run `npm run icons`. The search, profile and bookings pictures have Hebrew words, so Russian and English get versions without them. The cleaning lady at registration is cut from the search picture.
 - **Flags** beside languages are drawn in `components/Flag.tsx`, because Windows shows flag emojis as letters. English uses the British flag; Yiddish shows letters, as it belongs to no country.
 - **A city missing from the list** can be added in the city field. It then has the same name in all three languages.
 

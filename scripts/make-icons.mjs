@@ -35,7 +35,18 @@ const topEdge = await sharp('art/profile.png').extract({ left: 180, top: 110, wi
 const upperPart = await cut('profile', { left: 180, top: 110, width: 900, height: 800 }, '<path d="M0 0h900v734H0z"/><circle cx="103" cy="687" r="53"/><circle cx="780" cy="678" r="48"/>');
 const ring = await sharp(upperPart).composite([{ input: topEdge, left: 0, top: 712 }]).png().toBuffer();
 
+// White specks were left around this picture: blurring the shape makes them too faint to pass the threshold
+const { width: w, height: h } = await sharp('art/booking.png').metadata();
+const solid = await sharp('art/booking.png').ensureAlpha().extractChannel('alpha').blur(5).threshold(140).blur(0.8).toColourspace('b-w').raw().toBuffer();
+const shape = await sharp(Buffer.alloc(w * h * 3), { raw: { width: w, height: h, channels: 3 } }).joinChannel(solid, { raw: { width: w, height: h, channels: 1 } }).png().toBuffer();
+const booking = await sharp('art/booking.png').ensureAlpha().composite([{ input: shape, blend: 'dest-in' }]).png().toBuffer();
+const calendar = { left: 150, top: 90, width: 945, height: 835 };
+// The calendar and its round tick, without the Hebrew words below
+const calendarOnly = await sharp(booking).extract(calendar).composite([{ input: Buffer.from('<svg width="945" height="835"><path d="M0 0h945v800H0z"/><circle cx="743" cy="652" r="180"/></svg>'), blend: 'dest-in' }]).png().toBuffer();
+
 await Promise.all([
+  picture(await sharp(booking).extract({ left: 50, top: 90, width: 1170, height: 1075 }).png().toBuffer(), 480, 'booking-he'),
+  picture(calendarOnly, 440, 'booking'),
   picture(await cut('profile', { left: 66, top: 108, width: 1122, height: 992 }), 480, 'profile-he'),
   picture(ring, 440, 'profile'),
   picture(logo, 320, 'logo'),
