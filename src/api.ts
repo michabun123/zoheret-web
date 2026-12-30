@@ -1,4 +1,4 @@
-import type { AppNotification, Booking, Calendar, City, CleanerProfile, CleanerProfileInput, ClientProfile, Role, SearchResult, Session, UiLang, User } from './types';
+import type { AppNotification, Booking, Calendar, City, CleanerProfile, CleanerProfileInput, ClientProfile, Role, SearchResult, Session, UiLang, User, RatingSummary } from './types';
 
 const BASE = `${import.meta.env.VITE_API_URL ?? ''}/api/v1`;
 const TOKEN_KEY = 'zoheret.token';
@@ -81,6 +81,8 @@ export const api = {
   book: (b: BookingInput) => write<Booking>('POST', '/bookings', b),
   setAddress: (id: string, p: { address: string; latitude: number | null; longitude: number | null }) =>
     write<Booking>('PUT', `/bookings/${id}/address`, { address: p.address, latitude: p.latitude, longitude: p.longitude }),
+  rate: (id: string, stars: number) => write<Booking>('PUT', `/bookings/${id}/rating`, { stars }),
+  myRating: () => read<RatingSummary>('/me/rating'),
   answer: (id: string, action: 'accept' | 'decline' | 'cancel') => write<Booking>('POST', `/bookings/${id}/${action}`),
   notifications: () => read<AppNotification[]>('/notifications'),
   unread: () => read<{ unread: number }>('/notifications/unread-count'),

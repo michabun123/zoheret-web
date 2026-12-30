@@ -45,6 +45,7 @@ export const he = {
   day: { SUNDAY: 'ראשון', MONDAY: 'שני', TUESDAY: 'שלישי', WEDNESDAY: 'רביעי', THURSDAY: 'חמישי', FRIDAY: 'שישי', SATURDAY: 'שבת' },
   dayShort: { SUNDAY: 'א׳', MONDAY: 'ב׳', TUESDAY: 'ג׳', WEDNESDAY: 'ד׳', THURSDAY: 'ה׳', FRIDAY: 'ו׳', SATURDAY: 'ש׳' },
   calendar: { title: 'היומן שלי', prev: 'החודש הקודם', next: 'החודש הבא', today: 'היום', confirmed: 'מאושר', waiting: 'ממתין', dayOff: 'יום חופש', makeOff: 'לסמן יום חופש', undoOff: 'לבטל יום חופש', nothing: 'אין ניקיונות ביום הזה', works: 'עובדת {{from}}–{{to}}', noWork: 'לא יום עבודה', editHours: 'עריכת שעות' },
+  rating: { none: 'אין עדיין דירוגים', label: 'דירוג {{average}} מתוך 5, מדרגים: {{n}}', mine: 'הדירוג שלי', askClient: 'איך היה הניקיון של {{name}}?', askCleaner: 'איך היה לעבוד אצל {{name}}?', hint: 'אחרים רואים רק את הממוצע', yours: 'הדירוג שלך', change: 'אפשר לשנות בכל זמן', stars: '{{n}} מתוך 5', saved: 'תודה! הדירוג נשמר', later: 'לא עכשיו', rate: 'לדרג' },
   notif: { ADDRESS_ADDED: 'הכתובת של הניקיון התקבלה', title: 'התראות', empty: 'אין התראות עדיין', NEW_REQUEST: 'בקשה חדשה מחכה לתשובה שלך', REQUEST_ACCEPTED: 'הבקשה אושרה. לחיצה לפרטים', REQUEST_DECLINED: 'הבקשה לא אושרה, אפשר לחפש מישהי אחרת', BOOKING_CANCELLED: 'ניקיון או בקשה בוטלו', fresh: 'יש עדכון חדש', open: 'לפתוח' },
   error: {
     PHONE_NOT_SUPPORTED: 'אפשר להירשם רק עם מספר ישראלי', PHONE_UNKNOWN: 'המספר הזה לא רשום', CODE_WRONG: 'הקוד לא נכון או שפג תוקפו', CODE_LOCKED: 'יותר מדי קודים שגויים. צריך לבקש קוד חדש', SMS_UNAVAILABLE: 'אי אפשר לשלוח או לבדוק קוד כרגע. כדאי לנסות עוד מעט',
@@ -52,7 +53,7 @@ export const he = {
     PASSWORDS_DIFFER: 'שתי הסיסמאות לא זהות',
     ROLE_MISSING: 'קודם בוחרים: לקוח/ה או מנקה',
     NAME_MISSING: 'קודם צריך למלא שם בפרופיל',
-    VALIDATION: 'חלק מהפרטים לא תקינים', PHONE_INVALID: 'מספר הטלפון לא תקין', CITY_UNKNOWN: 'העיר לא מוכרת', DATE_IN_PAST: 'התאריך או השעה כבר עברו', BAD_CREDENTIALS: 'הטלפון או הסיסמה לא נכונים', UNAUTHORIZED: 'צריך להיכנס מחדש', FORBIDDEN: 'הפעולה לא זמינה בחשבון הזה', NOT_FOUND: 'לא נמצא', PHONE_TAKEN: 'המספר כבר רשום. אפשר להיכנס', CLEANER_UNAVAILABLE: 'היא כבר לא פנויה בזמן הזה', DUPLICATE_REQUEST: 'כבר שלחת את הבקשה הזאת', TOO_MANY_PENDING: 'יש יותר מדי בקשות ממתינות. כדאי לחכות לתשובה או לבטל אחת', STATUS_CHANGED: 'הבקשה כבר השתנתה', TIME_CONFLICT: 'כבר אישרת ניקיון אחר בזמן הזה', RATE_LIMITED: 'יותר מדי ניסיונות. כדאי לחכות קצת', INTERNAL: 'משהו השתבש. אפשר לנסות שוב', OFFLINE: 'אין חיבור לשרת',
+    RATING_NOT_OPEN: 'אפשר לדרג אחרי הביקור הראשון', VALIDATION: 'חלק מהפרטים לא תקינים', PHONE_INVALID: 'מספר הטלפון לא תקין', CITY_UNKNOWN: 'העיר לא מוכרת', DATE_IN_PAST: 'התאריך או השעה כבר עברו', BAD_CREDENTIALS: 'הטלפון או הסיסמה לא נכונים', UNAUTHORIZED: 'צריך להיכנס מחדש', FORBIDDEN: 'הפעולה לא זמינה בחשבון הזה', NOT_FOUND: 'לא נמצא', PHONE_TAKEN: 'המספר כבר רשום. אפשר להיכנס', CLEANER_UNAVAILABLE: 'היא כבר לא פנויה בזמן הזה', DUPLICATE_REQUEST: 'כבר שלחת את הבקשה הזאת', TOO_MANY_PENDING: 'יש יותר מדי בקשות ממתינות. כדאי לחכות לתשובה או לבטל אחת', STATUS_CHANGED: 'הבקשה כבר השתנתה', TIME_CONFLICT: 'כבר אישרת ניקיון אחר בזמן הזה', RATE_LIMITED: 'יותר מדי ניסיונות. כדאי לחכות קצת', INTERNAL: 'משהו השתבש. אפשר לנסות שוב', OFFLINE: 'אין חיבור לשרת',
   },
 };
 export type Texts = typeof he;

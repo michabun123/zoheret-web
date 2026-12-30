@@ -8,6 +8,7 @@ import { api, type BookingInput } from '../api';
 import { money } from '../format';
 import { useLang } from '../i18n';
 import type { Language, SearchResult } from '../types';
+import { StarSummary } from './Stars';
 import { useErrorText } from './Toast';
 import { LanguageList, Loading, LoadError } from './ui';
 
@@ -28,6 +29,7 @@ function Other({ result: { cleaner, visitTotal }, details, alreadySent }: { resu
         <Avatar sx={{ bgcolor: 'primary.main', color: 'primary.contrastText' }}>{cleaner.name.charAt(0)}</Avatar>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography sx={{ fontWeight: 600 }} noWrap><bdi>{cleaner.name}</bdi></Typography>
+          <StarSummary value={cleaner.rating} />
           <Typography variant="body2" color="text.secondary">{money(visitTotal, lang)} {t('search.total')}</Typography>
         </Box>
         {alreadySent || send.isSuccess

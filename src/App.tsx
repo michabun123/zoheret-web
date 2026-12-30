@@ -1,5 +1,5 @@
 import { Button } from '@mui/material';
-import { Suspense, lazy, useEffect, type ReactNode } from 'react';
+import { Suspense, lazy, useLayoutEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './auth';
@@ -31,7 +31,8 @@ function NotFound() {
 
 export default function App() {
   const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  // Before the effects of the page, so that a page can then scroll to its own place
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   return (
     <Layout>
       <Suspense fallback={<Loading />}><Routes>

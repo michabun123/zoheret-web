@@ -21,6 +21,7 @@ import { useLang } from '../i18n';
 import type { Booking, BookingStatus, Contact, ContactMethod, Location, Role } from '../types';
 import { AddressForm } from './AddressNeeded';
 import { useCities } from './cities';
+import { RateBox, StarSummary } from './Stars';
 import { useToast } from './Toast';
 
 const COLORS: Record<BookingStatus, 'warning' | 'success' | 'default'> = { PENDING: 'warning', ACCEPTED: 'success', DECLINED: 'default', CANCELLED: 'default', EXPIRED: 'default' };
@@ -99,7 +100,7 @@ export function BookingCard({ booking: b, role, highlight }: { booking: Booking;
     onError: toast.fail,
     onSettled: () => queries.invalidateQueries({ queryKey: ['bookings'] }),
   });
-  const canCancel = b.status === 'ACCEPTED' || (b.status === 'PENDING' && !cleaner);
+  const canCancel = (b.status === 'ACCEPTED' && !(b.canRate && b.frequency === 'ONE_TIME')) || (b.status === 'PENDING' && !cleaner);
 
   return (
     <Card ref={card} sx={{ p: { xs: 2, sm: 3 }, ...(highlight && { borderColor: 'primary.main', borderWidth: 2 }) }}>
@@ -107,6 +108,7 @@ export function BookingCard({ booking: b, role, highlight }: { booking: Booking;
         <Avatar sx={{ bgcolor: 'primary.main', color: 'primary.contrastText' }}>{cleaner && !b.contact ? <LockRoundedIcon /> : title.charAt(0)}</Avatar>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography variant="h6" component="h2" noWrap><bdi>{title}</bdi></Typography>
+          <StarSummary value={b.otherRating} />
           <Typography variant="body2" color="text.secondary">{ago(b.createdAt, lang)}</Typography>
         </Box>
         <Chip label={t(`status.${b.status}`)} color={COLORS[b.status]} />
@@ -120,6 +122,7 @@ export function BookingCard({ booking: b, role, highlight }: { booking: Booking;
         {b.note && <Fact icon={<NotesRoundedIcon />}>{b.note}</Fact>}
       </Box>
 
+      {b.canRate && <RateBox booking={b} name={title} role={role} />}
       {b.status === 'PENDING' && (
         <Typography color="text.secondary" variant="body2" sx={{ mt: 2, display: 'flex', gap: 1, alignItems: 'center' }}>
           {cleaner ? <LockRoundedIcon fontSize="small" /> : <ScheduleRoundedIcon fontSize="small" />}{t(cleaner ? 'bookings.hiddenUntil' : 'bookings.waiting')}

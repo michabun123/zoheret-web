@@ -40,7 +40,10 @@ export interface ClientProfile {
   frequency: Frequency | null;
 }
 
+/** average is 0 while count is 0. */
+export interface RatingSummary { average: number; count: number }
 export interface PublicCleaner {
+  rating: RatingSummary;
   id: string;
   name: string;
   about: string;
@@ -76,6 +79,9 @@ export interface Booking {
   contact: Contact | null;
   location: Location | null;
   addressNeeded: boolean;
+  canRate: boolean;
+  myRating: number | null;
+  otherRating: RatingSummary;
   createdAt: string;
 }
 export interface AppNotification { id: string; type: NotificationType; bookingId: string; read: boolean; createdAt: string }

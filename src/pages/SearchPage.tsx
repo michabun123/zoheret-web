@@ -17,6 +17,7 @@ import picture from '../assets/search.webp';
 import { useAuth } from '../auth';
 import { CityPicker, useCities } from '../components/cities';
 import { DURATIONS, RequestDialog, type Wanted } from '../components/RequestDialog';
+import { StarSummary } from '../components/Stars';
 import { EmptyState, LanguageList, LanguagePicker, LoadError, Loading, PictureTitle, TimeSelect } from '../components/ui';
 import { ISO, money, nextWeekday, timeOptions } from '../format';
 import { useLang } from '../i18n';
@@ -58,6 +59,7 @@ function ResultCard({ result, city, duration, waiting, notFree, otherLanguages, 
         <Avatar sx={{ width: 56, height: 56, fontSize: '1.5rem', fontWeight: 600, bgcolor: 'primary.main', color: 'primary.contrastText' }}>{cleaner.name.charAt(0)}</Avatar>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography variant="h6" component="h2" noWrap><bdi>{cleaner.name}</bdi></Typography>
+          <StarSummary value={cleaner.rating} />
         </Box>
         <Box sx={{ textAlign: 'end' }}>
           <Typography variant="h5" component="p" color="primary">{money(pricePerHour, lang)}</Typography>

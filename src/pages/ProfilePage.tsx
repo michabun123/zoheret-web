@@ -20,6 +20,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
+import { StarSummary } from '../components/Stars';
 import pictureHe from '../assets/profile-he.webp';
 import picture from '../assets/profile.webp';
 import { useAuth } from '../auth';
@@ -242,11 +243,15 @@ export function ProfilePage() {
   const isCleaner = user.role === 'CLEANER';
   const cleaner = useQuery({ queryKey: ['cleaner-profile'], queryFn: api.cleanerProfile, enabled: isCleaner });
   const client = useQuery({ queryKey: ['client-profile'], queryFn: api.clientProfile, enabled: !isCleaner });
+  const rating = useQuery({ queryKey: ['my-rating'], queryFn: api.myRating });
   const { error, refetch } = isCleaner ? cleaner : client;
   return (
     <Box sx={{ maxWidth: 860, mx: 'auto' }}>
       <PictureTitle hebrew={pictureHe} other={picture} title={t('nav.profile')} subtitle={t(isCleaner ? 'profile.cleanerIntro' : 'profile.clientIntro')} />
       <Stack spacing={2.5}>
+        {rating.data && (
+          <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}><Typography sx={{ fontWeight: 600 }}>{t('rating.mine')}</Typography><StarSummary value={rating.data} /></Stack>
+        )}
         <PushSection />
         {cleaner.data ? <CleanerForm user={user} initial={cleaner.data} />
           : client.data ? <ClientForm user={user} initial={client.data} />
