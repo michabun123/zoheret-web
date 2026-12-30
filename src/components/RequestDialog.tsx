@@ -6,28 +6,26 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
-import { api } from '../api';
+import { api, type BookingInput } from '../api';
 import { ISO, money, timeOptions } from '../format';
 import { useLang } from '../i18n';
-import { DAYS, FREQUENCIES, type ClientProfile, type Frequency, type SearchResult } from '../types';
+import { DAYS, FREQUENCIES, type ClientProfile, type Frequency, type Language, type SearchResult } from '../types';
 import { AddressField, type Place } from './AddressField';
 import { useCities } from './cities';
-import { useErrorText, useToast } from './Toast';
+import { SentDialog } from './SentDialog';
+import { useErrorText } from './Toast';
 import { TimeSelect } from './ui';
 
 export interface Wanted { city: string; date: string; time: string; duration: number; frequency: Frequency }
 export const DURATIONS = Array.from({ length: 21 }, (_, i) => 120 + i * 30).filter((m) => m <= 600);
 
-export function RequestDialog({ result, wanted, profile, onClose }: { result: SearchResult; wanted: Wanted; profile: ClientProfile | undefined; onClose: () => void }) {
+export function RequestDialog({ result, wanted, languages, profile, onClose }: { result: SearchResult; wanted: Wanted; languages: Language[]; profile: ClientProfile | undefined; onClose: () => void }) {
   const { t } = useTranslation();
   const lang = useLang();
   const { nameOf } = useCities();
   const full = useMediaQuery(useTheme().breakpoints.down('sm'));
   const queries = useQueryClient();
-  const toast = useToast();
   const errorText = useErrorText();
-  const navigate = useNavigate();
   const homeHere = profile?.cityCode === wanted.city ? profile : undefined;
   const [date, setDate] = useState(wanted.date);
   const [time, setTime] = useState(wanted.time);
@@ -38,13 +36,10 @@ export function RequestDialog({ result, wanted, profile, onClose }: { result: Se
 
   const { cleaner, pricePerHour, transportPrice } = result;
   const workDay = cleaner.workDays.find((d) => date && d.dayOfWeek === DAYS[dayjs(date).day()]);
+  const details: Omit<BookingInput, 'cleanerId'> = { cityCode: wanted.city, ...place, startDate: date, startTime: time, durationMinutes: duration, frequency, note };
   const send = useMutation({
-    mutationFn: () => api.book({ cleanerId: cleaner.id, cityCode: wanted.city, ...place, startDate: date, startTime: time, durationMinutes: duration, frequency, note }),
-    onSuccess: () => {
-      void queries.invalidateQueries({ queryKey: ['bookings'] });
-      toast.ok(t('request.sent'));
-      navigate('/bookings');
-    },
+    mutationFn: () => api.book({ ...details, cleanerId: cleaner.id }),
+    onSuccess: () => { void queries.invalidateQueries({ queryKey: ['bookings'] }); },
   });
   // Send stays active, and pressing it shows what is missing
   const [tried, setTried] = useState(false);
@@ -55,6 +50,8 @@ export function RequestDialog({ result, wanted, profile, onClose }: { result: Se
     if (missing.address) addressInput.current?.focus();
     if (!missing.date && !missing.time && !missing.address) send.mutate();
   };
+
+  if (send.isSuccess) return <SentDialog name={cleaner.name} cleanerId={cleaner.id} details={details} languages={languages} fullScreen={full} onClose={onClose} />;
 
   return (
     <Dialog open onClose={onClose} fullScreen={full} fullWidth maxWidth="sm">

@@ -48,6 +48,7 @@ scripts/make-icons.mjs   makes all icons and page pictures from art/: npm run ic
 - **The shared password** (`nginx/gate.sh`) is asked once per device at `/enter` and remembered in a cookie. A cookie is used because the API already needs the `Authorization` header for its own sign-in.
 - **Phone codes**: phones that support it suggest the code from the SMS by themselves. A new code can be requested after a minute. When the server is in SMS test mode, the code is shown on the screen.
 - **Send is never greyed out in the request form.** Pressing it marks the missing date, time or address. A saved map location does not replace the typed address, because it knows no floor or apartment.
+- **After sending, a screen says where the request went** and lists the other cleaning ladies who fit the same date, time and languages; one press sends them the same request (`components/SentDialog.tsx`). Requests go through the app (bell, Requests page, phone notification if she turned it on), not by SMS. Search results mark those who still owe an answer. If several agree, the client cancels the extra ones.
 - **Search filters live in the address bar**, so they survive going back, sharing and signing in.
 - **New notifications** are checked every 20 seconds while the app is open; push covers the time when it is closed.
 - **Google Maps** uses the free embedded map without an API key. It is shown only to a cleaning lady who agreed.

@@ -1,4 +1,5 @@
 import AutorenewRoundedIcon from '@mui/icons-material/AutorenewRounded';
+import HourglassTopRoundedIcon from '@mui/icons-material/HourglassTopRounded';
 import EventRoundedIcon from '@mui/icons-material/EventRounded';
 import SendRoundedIcon from '@mui/icons-material/SendRounded';
 import { Avatar, Box, Button, Card, Chip, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from '@mui/material';
@@ -40,7 +41,7 @@ function useFilters() {
   return { wanted, languages, set, untouched: params.size === 0 };
 }
 
-function ResultCard({ result, city, duration, onRequest }: { result: SearchResult; city: string; duration: number; onRequest: () => void }) {
+function ResultCard({ result, city, duration, waiting, onRequest }: { result: SearchResult; city: string; duration: number; waiting: boolean; onRequest: () => void }) {
   const { t } = useTranslation();
   const lang = useLang();
   const { user } = useAuth();
@@ -59,6 +60,7 @@ function ResultCard({ result, city, duration, onRequest }: { result: SearchResul
           <Typography variant="caption" color="text.secondary">{t('common.perHour')}</Typography>
         </Box>
       </Stack>
+      {waiting && <Chip color="warning" icon={<HourglassTopRoundedIcon />} label={t('search.waiting')} sx={{ alignSelf: 'flex-start' }} />}
       <LanguageList value={cleaner.languages} />
       {cleaner.about && <Typography dir="auto" sx={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{cleaner.about}</Typography>}
       <Stack direction="row" sx={{ gap: 0.5, flexWrap: 'wrap' }} aria-label={t('search.days')}>
@@ -89,6 +91,7 @@ export function SearchPage() {
   const { wanted, languages, set, untouched } = useFilters();
   const [chosen, setChosen] = useState<SearchResult | null>(null);
   const { data: profile } = useQuery({ queryKey: ['client-profile'], queryFn: api.clientProfile, enabled: user?.role === 'CLIENT' });
+  const { data: bookings } = useQuery({ queryKey: ['bookings'], queryFn: api.bookings, enabled: user?.role === 'CLIENT' });
 
   // The first visit starts from the client's own city and usual time
   const filled = useRef(false);
@@ -157,11 +160,11 @@ export function SearchPage() {
               <Typography color="text.secondary">{t('search.sorted')}</Typography>
             </Stack>
             <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
-              {data.map((r) => <ResultCard key={r.cleaner.id} result={r} city={nameOf(wanted.city)} duration={wanted.duration} onRequest={() => request(r)} />)}
+              {data.map((r) => <ResultCard key={r.cleaner.id} result={r} city={nameOf(wanted.city)} duration={wanted.duration} waiting={!!bookings?.some((b) => b.cleanerId === r.cleaner.id && b.status === 'PENDING')} onRequest={() => request(r)} />)}
             </Box>
           </>
         )}
-      {chosen && <RequestDialog result={chosen} wanted={wanted} profile={profile} onClose={() => setChosen(null)} />}
+      {chosen && <RequestDialog result={chosen} wanted={wanted} languages={languages} profile={profile} onClose={() => setChosen(null)} />}
     </>
   );
 }
