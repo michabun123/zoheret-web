@@ -11,7 +11,7 @@ import LoginRoundedIcon from '@mui/icons-material/LoginRounded';
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import NotificationsRoundedIcon from '@mui/icons-material/NotificationsRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
-import { AppBar, Badge, BottomNavigation, BottomNavigationAction, Box, Button, Container, Fab, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Paper, Stack, Tooltip, Typography, Zoom, alpha, useMediaQuery, useTheme } from '@mui/material';
+import { AppBar, Badge, BottomNavigation, BottomNavigationAction, Box, Button, Container, Fab, IconButton, Link as MuiLink, ListItemIcon, ListItemText, Menu, MenuItem, Paper, Stack, Tooltip, Typography, Zoom, alpha, useMediaQuery, useTheme } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -27,23 +27,19 @@ import { AddressReminder } from './AddressNeeded';
 import { RatingReminder } from './Stars';
 import { useToast } from './Toast';
 
-interface ScrollState { compact: boolean; canUp: boolean; canDown: boolean }
+interface ScrollState { canUp: boolean; canDown: boolean }
 
-/** Compact after scrolling down, full again after scrolling up; also tells whether there is more above or below. */
+/** Tells whether there is more of the page above or below. */
 function useScrollState(): ScrollState {
-  const [state, setState] = useState<ScrollState>({ compact: false, canUp: false, canDown: false });
+  const [state, setState] = useState<ScrollState>({ canUp: false, canDown: false });
   useEffect(() => {
-    let last = window.scrollY;
     const update = () => {
       const y = window.scrollY;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       setState((s) => {
-        // Small movements are ignored, so the header does not flicker
-        const compact = y < 24 ? false : Math.abs(y - last) < 8 ? s.compact : y > last;
-        const next = { compact, canUp: y > 240, canDown: max > 400 && y < max - 160 };
-        return next.compact === s.compact && next.canUp === s.canUp && next.canDown === s.canDown ? s : next;
+        const next = { canUp: y > 240, canDown: max > 400 && y < max - 160 };
+        return next.canUp === s.canUp && next.canDown === s.canDown ? s : next;
       });
-      if (Math.abs(y - last) >= 8) last = y;
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
@@ -84,7 +80,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const unread = useUnread();
-  const { compact, canUp, canDown } = useScrollState();
+  const { canUp, canDown } = useScrollState();
   const [langAnchor, setLangAnchor] = useState<HTMLElement | null>(null);
 
   const chooseLang = (next: UiLang) => {
@@ -110,20 +106,20 @@ export function Layout({ children }: { children: ReactNode }) {
   const scrollTo = (top: number) => window.scrollTo({ top, behavior: 'smooth' });
 
   return (
-    <Box sx={{ minHeight: '100dvh', pb: { xs: 'calc(88px + env(safe-area-inset-bottom))', md: 6 } }}>
-      {/* Constant space for the fixed header: the page must not move when the header shrinks, or the scroll logic reacts to itself */}
-      <Box aria-hidden sx={{ height: `calc(${roomy ? 77 : 95}px + env(safe-area-inset-top))` }} />
+    <Box sx={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', pb: { xs: 'calc(88px + env(safe-area-inset-bottom))', md: 6 } }}>
+      {/* Space for the fixed header, which has the same height on the whole page */}
+      <Box aria-hidden sx={{ flexShrink: 0, height: `calc(${roomy ? 77 : 95}px + env(safe-area-inset-top))` }} />
       <AppBar position="fixed" color="transparent" elevation={0} sx={{
         backdropFilter: 'blur(14px)', bgcolor: (th) => alpha(th.palette.background.paper, 0.86), borderBottom: 1, borderColor: 'divider', color: 'text.primary',
-        boxShadow: compact ? '0 4px 18px rgba(0,30,60,.12)' : 'none', transition: 'box-shadow .25s', pt: 'env(safe-area-inset-top)',
+        pt: 'env(safe-area-inset-top)',
       }}>
         <Container maxWidth="lg">
-          <Stack direction="row" spacing={{ xs: 0.25, sm: 1 }} sx={{ alignItems: 'center', height: compact ? 54 : 76, transition: 'height .28s cubic-bezier(.2,0,0,1)' }}>
+          <Stack direction="row" spacing={{ xs: 0.25, sm: 1 }} sx={{ alignItems: 'center', height: 76 }}>
             <Stack component={Link} to="/" direction="row" spacing={{ xs: 0.75, sm: 1.25 }} sx={{ alignItems: 'center', color: 'inherit', textDecoration: 'none', flex: { xs: 1, md: 'none' }, minWidth: 0 }}>
-              <Box sx={{ transform: compact ? 'scale(.8)' : 'none', transition: 'transform .28s' }}><Logo height={wide ? 66 : 54} /></Box>
+              <Logo height={wide ? 66 : 54} />
               <Box sx={{ minWidth: 0 }}>
                 <Typography sx={{ fontWeight: 700, fontSize: 'clamp(.9rem, calc(9vw - 14.4px), 1.3rem)', lineHeight: 1.12, maxWidth: { md: 110, lg: 'none' }, textWrap: 'balance' }}>{t('brand')}</Typography>
-                {roomy && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', overflow: 'hidden', lineHeight: 1.25, maxWidth: 240, textWrap: 'balance', maxHeight: compact ? 0 : 32, opacity: compact ? 0 : 1, transition: 'all .28s' }}>{t('tagline')}</Typography>}
+                {roomy && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', overflow: 'hidden', lineHeight: 1.25, maxWidth: 240, textWrap: 'balance', maxHeight: 32 }}>{t('tagline')}</Typography>}
               </Box>
             </Stack>
             {wide && (
@@ -154,7 +150,7 @@ export function Layout({ children }: { children: ReactNode }) {
             )}
           </Stack>
           {/* The motto is too long to sit beside the buttons on small screens, so it gets its own line there */}
-          {!roomy && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', overflow: 'hidden', lineHeight: '18px', mt: compact ? 0 : -0.75, height: compact ? 0 : 24, opacity: compact ? 0 : 1, transition: 'all .28s cubic-bezier(.2,0,0,1)' }}>{t('tagline')}</Typography>}
+          {!roomy && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', overflow: 'hidden', lineHeight: '18px', mt: -0.75, height: 24 }}>{t('tagline')}</Typography>}
         </Container>
       </AppBar>
 
@@ -169,6 +165,13 @@ export function Layout({ children }: { children: ReactNode }) {
       </Menu>
 
       <Container component="main" maxWidth="lg" sx={{ pt: { xs: 2.5, md: 4 } }}><AddressReminder /><RatingReminder />{children}</Container>
+
+      <Box component="footer" sx={{ mt: 'auto', pt: 5, pb: 2, px: 9, textAlign: 'center' }}>
+        <Typography variant="body2" color="text.secondary">
+          {t('footer.by')}{' '}
+          <MuiLink href="https://bunger.mnjlabs.com/" target="_blank" rel="noopener" dir="ltr" sx={{ display: 'inline-block', py: 0.5, fontWeight: 600 }}>bunger.mnjlabs.com</MuiLink>
+        </Typography>
+      </Box>
 
       <Stack spacing={1} sx={{ position: 'fixed', insetInlineEnd: 16, bottom: { xs: 'calc(80px + env(safe-area-inset-bottom))', md: 24 }, zIndex: 1050 }}>
         <Zoom in={canUp} unmountOnExit>

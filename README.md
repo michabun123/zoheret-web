@@ -43,7 +43,7 @@ scripts/make-icons.mjs   makes all icons and page pictures from art/: npm run ic
 
 ## Architecture
 
-- **The header is always visible.** It becomes compact when scrolling down and full when scrolling up. It is fixed over a space of constant height, so the page does not move when the header shrinks. On small screens the motto has its own line. Round buttons jump to the top and bottom.
+- **The header is always visible.** It keeps one size while scrolling. On small screens the motto has its own line. Round buttons jump to the top and bottom. The footer on every page links to https://bunger.mnjlabs.com.
 - **One page signs in and registers.** Once a whole number is typed, the page asks the server whether it is registered (`POST /auth/phone`). A known number needs only its password. A new one also chooses client or cleaning lady and types the password twice. Before that, `/register` shows the full form and `/login` the short one.
 - **The shared password** (`nginx/gate.sh`) is asked once per device at `/enter` and remembered in a cookie. A cookie is used because the API already needs the `Authorization` header for its own sign-in.
 - **Phone codes**: phones that support it suggest the code from the SMS by themselves. A new code can be requested after a minute. When the server is in SMS test mode, the code is shown on the screen.
