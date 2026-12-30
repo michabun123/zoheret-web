@@ -3,6 +3,7 @@ import HourglassTopRoundedIcon from '@mui/icons-material/HourglassTopRounded';
 import EventBusyRoundedIcon from '@mui/icons-material/EventBusyRounded';
 import PlaceRoundedIcon from '@mui/icons-material/PlaceRounded';
 import EventRoundedIcon from '@mui/icons-material/EventRounded';
+import StarRoundedIcon from '@mui/icons-material/StarRounded';
 import SendRoundedIcon from '@mui/icons-material/SendRounded';
 import { Avatar, Box, Button, Card, Chip, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers';
@@ -17,11 +18,14 @@ import picture from '../assets/search.webp';
 import { useAuth } from '../auth';
 import { CityPicker, useCities } from '../components/cities';
 import { DURATIONS, RequestDialog, type Wanted } from '../components/RequestDialog';
-import { StarSummary } from '../components/Stars';
+import { GOLD, StarSummary } from '../components/Stars';
 import { EmptyState, LanguageList, LanguagePicker, LoadError, Loading, PictureTitle, TimeSelect } from '../components/ui';
 import { ISO, money, nextWeekday, timeOptions } from '../format';
 import { useLang } from '../i18n';
 import { DAYS, FREQUENCIES, LANGUAGES, type Frequency, type Language, type SearchResult } from '../types';
+
+/** Lowest average to show; 0 is any, also those without ratings. */
+const STARS = [0, 3, 4, 4.5];
 
 /** The filters live in the address bar, so going back, sharing or signing in keeps the search. */
 function useFilters() {
@@ -41,7 +45,8 @@ function useFilters() {
     for (const [k, v] of Object.entries(changes)) if (v) next.set(k, v); else next.delete(k);
     return next;
   }, { replace: true });
-  return { wanted, languages, availableOnly: !!wanted.date && params.get('show') === 'available', set, untouched: params.size === 0 };
+  const stars = STARS.find((n) => n === Number(params.get('stars'))) ?? 0;
+  return { wanted, languages, stars, availableOnly: !!wanted.date && params.get('show') === 'available', set, untouched: params.size === 0 };
 }
 
 function ResultCard({ result, city, duration, waiting, notFree, otherLanguages, onRequest }: { result: SearchResult; city: string; duration: number; waiting: boolean; notFree: boolean; otherLanguages: boolean; onRequest: () => void }) {
@@ -101,10 +106,11 @@ function ResultCard({ result, city, duration, waiting, notFree, otherLanguages, 
 
 export function SearchPage() {
   const { t } = useTranslation();
+  const lang = useLang();
   const { user } = useAuth();
   const navigate = useNavigate();
   const { nameOf } = useCities();
-  const { wanted, languages, availableOnly, set, untouched } = useFilters();
+  const { wanted, languages, stars, availableOnly, set, untouched } = useFilters();
   const [chosen, setChosen] = useState<{ result: SearchResult; wanted: Wanted } | null>(null);
   const { data: profile } = useQuery({ queryKey: ['client-profile'], queryFn: api.clientProfile, enabled: user?.role === 'CLIENT' });
   const { data: bookings } = useQuery({ queryKey: ['bookings'], queryFn: api.bookings, enabled: user?.role === 'CLIENT' });
@@ -124,14 +130,16 @@ export function SearchPage() {
     });
   }, [profile, set, untouched]);
 
-  const query = new URLSearchParams({ city: wanted.city, durationMinutes: String(wanted.duration), frequency: wanted.frequency });
+  // Stars apply to every list below, so lower rated ones are never shown
+  const everyone = new URLSearchParams({ city: wanted.city, durationMinutes: String(wanted.duration), frequency: wanted.frequency });
+  if (stars) everyone.set('minRating', String(stars));
+  const query = new URLSearchParams(everyone);
   if (wanted.date) query.set('date', wanted.date);
   if (wanted.date && wanted.time) query.set('time', wanted.time);
   if (languages.length) query.set('languages', languages.join(','));
   const { data, error, isPending, refetch } = useQuery({ queryKey: ['search', query.toString()], queryFn: () => api.search(query), enabled: !!wanted.city });
 
   // Everyone else in the city, for when the filters leave too few
-  const everyone = new URLSearchParams({ city: wanted.city, durationMinutes: String(wanted.duration), frequency: wanted.frequency });
   const { data: all } = useQuery({ queryKey: ['search', everyone.toString()], queryFn: () => api.search(everyone), enabled: !!wanted.city });
   // Who is free is asked without the languages, so that a card can show both reasons
   const atThatTime = new URLSearchParams(query);
@@ -182,6 +190,16 @@ export function SearchPage() {
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} sx={{ mt: 2.5 }}>
           <Typography sx={{ minWidth: 130, pt: { md: 1 } }}>{t('common.languages')}</Typography>
           <LanguagePicker value={languages} onChange={(v) => set({ languages: v.join(',') })} />
+        </Stack>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} sx={{ mt: 2.5, alignItems: { md: 'center' } }}>
+          <Typography sx={{ display: 'flex', gap: 1, alignItems: 'center', minWidth: 130 }}><StarRoundedIcon sx={{ color: GOLD }} />{t('search.stars')}</Typography>
+          <ToggleButtonGroup exclusive color="primary" size="small" value={stars} onChange={(_, v: number | null) => v !== null && set({ stars: v ? String(v) : '' })} aria-label={t('search.stars')}>
+            {STARS.map((n) => (
+              <ToggleButton key={n} value={n} aria-label={n ? t('search.starsFrom', { n }) : undefined} sx={{ px: { xs: 1.25, sm: 2 }, gap: 0.5, whiteSpace: 'nowrap' }}>
+                {n ? <><span dir="ltr">{n.toLocaleString(lang)}+</span><StarRoundedIcon sx={{ color: GOLD, fontSize: 20 }} /></> : t('common.any')}
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
         </Stack>
       </Card>
 

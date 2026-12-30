@@ -10,7 +10,7 @@ import { useLang } from '../i18n';
 import type { Booking, RatingSummary, Role } from '../types';
 import { useToast } from './Toast';
 
-const GOLD = '#f5a300';
+export const GOLD = '#f5a300';
 
 /** Average and how many people rated, or a note that nobody has yet. */
 export function StarSummary({ value }: { value: RatingSummary }) {
