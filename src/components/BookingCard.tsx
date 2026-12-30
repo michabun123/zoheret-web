@@ -11,7 +11,7 @@ import PlaceRoundedIcon from '@mui/icons-material/PlaceRounded';
 import ScheduleRoundedIcon from '@mui/icons-material/ScheduleRounded';
 import SmsRoundedIcon from '@mui/icons-material/SmsRounded';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
-import { Alert, Avatar, Box, Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Stack, Typography } from '@mui/material';
+import { Alert, Avatar, Box, Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Stack, Typography, alpha } from '@mui/material';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -24,6 +24,9 @@ import { useCities } from './cities';
 import { useToast } from './Toast';
 
 const COLORS: Record<BookingStatus, 'warning' | 'success' | 'default'> = { PENDING: 'warning', ACCEPTED: 'success', DECLINED: 'default', CANCELLED: 'default', EXPIRED: 'default' };
+
+/** +972501234567 as people here write it: 050-1234567 */
+const localPhone = (phone: string) => phone.replace(/^\+972(\d{2})(\d{7})$/, '0$1-$2');
 
 const Fact = ({ icon, children }: { icon: ReactNode; children: ReactNode }) => (
   <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', '& svg': { color: 'primary.main', fontSize: 20 } }}>{icon}<Typography><bdi>{children}</bdi></Typography></Stack>
@@ -122,14 +125,17 @@ export function BookingCard({ booking: b, role, highlight }: { booking: Booking;
           {cleaner ? <LockRoundedIcon fontSize="small" /> : <ScheduleRoundedIcon fontSize="small" />}{t(cleaner ? 'bookings.hiddenUntil' : 'bookings.waiting')}
         </Typography>
       )}
-      {b.addressNeeded && (cleaner ? <Alert severity="info" sx={{ mt: 2.5 }}>{t('bookings.waitingAddress')}</Alert> : <AddressForm booking={b} />)}
       {b.contact && (
-        <Stack spacing={1.5} sx={{ mt: 2.5 }}>
-          <Typography><span dir="ltr">{b.contact.phone}</span></Typography>
+        <Stack spacing={1.5} sx={{ mt: 2.5, p: 2, borderRadius: '14px', bgcolor: (th) => alpha(th.palette.success.main, 0.1) }}>
+          <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
+            <PhoneRoundedIcon color="success" />
+            <Typography variant="h6" component="a" href={`tel:${b.contact.phone}`} aria-label={`${t('bookings.call')} ${localPhone(b.contact.phone)}`} sx={{ color: 'inherit' }}><span dir="ltr">{localPhone(b.contact.phone)}</span></Typography>
+          </Stack>
           <ContactButtons contact={b.contact} />
           {b.contact.contactFrom && <Typography variant="body2" color="text.secondary">{t('bookings.contactBetween', { from: b.contact.contactFrom, to: b.contact.contactTo })}</Typography>}
         </Stack>
       )}
+      {b.addressNeeded && (cleaner ? <Alert severity="info" sx={{ mt: 2.5 }}>{t('bookings.waitingAddress')}</Alert> : <AddressForm booking={b} />)}
       {cleaner && b.location && <Box sx={{ mt: 2.5 }}><MapView location={b.location} city={nameOf(b.cityCode)} /></Box>}
 
       <Stack direction="row" spacing={1.5} sx={{ mt: 2.5 }}>

@@ -11,7 +11,7 @@ import { AddressField, type Place } from './AddressField';
 import { useCities } from './cities';
 import { useErrorText, useToast } from './Toast';
 
-/** She agreed and the address is still missing: her phone opens only after it is given. */
+/** She agreed and the address is still missing. */
 export function AddressForm({ booking: b }: { booking: Booking }) {
   const { t } = useTranslation();
   const { nameOf } = useCities();
@@ -31,7 +31,7 @@ export function AddressForm({ booking: b }: { booking: Booking }) {
     mutationFn: () => api.setAddress(b.id, place),
     onSuccess: () => {
       toast.ok(t('bookings.addressSaved'));
-      // Keeps this booking on the screen, now with her phone
+      // Keeps this booking on the screen
       navigate(`/bookings/${b.id}`, { replace: true });
       return queries.invalidateQueries({ queryKey: ['bookings'] });
     },
