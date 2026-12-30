@@ -46,7 +46,6 @@ export const he = {
   dayShort: { SUNDAY: 'א׳', MONDAY: 'ב׳', TUESDAY: 'ג׳', WEDNESDAY: 'ד׳', THURSDAY: 'ה׳', FRIDAY: 'ו׳', SATURDAY: 'ש׳' },
   calendar: { title: 'היומן שלי', prev: 'החודש הקודם', next: 'החודש הבא', today: 'היום', confirmed: 'מאושר', waiting: 'ממתין', dayOff: 'יום חופש', makeOff: 'לסמן יום חופש', undoOff: 'לבטל יום חופש', nothing: 'אין ניקיונות ביום הזה', works: 'עובדת {{from}}–{{to}}', noWork: 'לא יום עבודה', editHours: 'עריכת שעות' },
   rating: { none: 'אין עדיין דירוגים', label: 'דירוג {{average}} מתוך 5, מדרגים: {{n}}', mine: 'הדירוג שלי', askClient: 'איך היה הניקיון של {{name}}?', askCleaner: 'איך היה לעבוד אצל {{name}}?', hint: 'אחרים רואים רק את הממוצע', yours: 'הדירוג שלך', change: 'אפשר לשנות בכל זמן', stars: '{{n}} מתוך 5', saved: 'תודה! הדירוג נשמר', later: 'לא עכשיו', rate: 'לדרג' },
-  footer: { by: 'האתר והאפליקציה נבנו על ידי' },
   notif: { ADDRESS_ADDED: 'הכתובת של הניקיון התקבלה', title: 'התראות', empty: 'אין התראות עדיין', NEW_REQUEST: 'בקשה חדשה מחכה לתשובה שלך', REQUEST_ACCEPTED: 'הבקשה אושרה. לחיצה לפרטים', REQUEST_DECLINED: 'הבקשה לא אושרה, אפשר לחפש מישהי אחרת', BOOKING_CANCELLED: 'ניקיון או בקשה בוטלו', fresh: 'יש עדכון חדש', open: 'לפתוח' },
   error: {
     PHONE_NOT_SUPPORTED: 'אפשר להירשם רק עם מספר ישראלי', PHONE_UNKNOWN: 'המספר הזה לא רשום', CODE_WRONG: 'הקוד לא נכון או שפג תוקפו', CODE_LOCKED: 'יותר מדי קודים שגויים. צריך לבקש קוד חדש', SMS_UNAVAILABLE: 'אי אפשר לשלוח או לבדוק קוד כרגע. כדאי לנסות עוד מעט',

@@ -6,6 +6,7 @@ import EventAvailableRoundedIcon from '@mui/icons-material/EventAvailableRounded
 import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
 import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded';
 import KeyboardArrowUpRoundedIcon from '@mui/icons-material/KeyboardArrowUpRounded';
+import LanguageRoundedIcon from '@mui/icons-material/LanguageRounded';
 import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded';
 import LoginRoundedIcon from '@mui/icons-material/LoginRounded';
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
@@ -167,10 +168,10 @@ export function Layout({ children }: { children: ReactNode }) {
       <Container component="main" maxWidth="lg" sx={{ pt: { xs: 2.5, md: 4 } }}><AddressReminder /><RatingReminder />{children}</Container>
 
       <Box component="footer" sx={{ mt: 'auto', pt: 5, pb: 2, px: 9, textAlign: 'center' }}>
-        <Typography variant="body2" color="text.secondary">
-          {t('footer.by')}{' '}
-          <MuiLink href="https://bunger.mnjlabs.com/" target="_blank" rel="noopener" dir="ltr" sx={{ display: 'inline-block', py: 0.5, fontWeight: 600 }}>bunger.mnjlabs.com</MuiLink>
-        </Typography>
+        <MuiLink href="https://bunger.mnjlabs.com/" target="_blank" rel="noopener" dir="ltr" underline="none" color="text.secondary"
+          sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.25, py: 1, '&:hover': { color: 'primary.main' } }}>
+          <LanguageRoundedIcon />bunger.mnjlabs.com
+        </MuiLink>
       </Box>
 
       <Stack spacing={1} sx={{ position: 'fixed', insetInlineEnd: 16, bottom: { xs: 'calc(80px + env(safe-area-inset-bottom))', md: 24 }, zIndex: 1050 }}>
