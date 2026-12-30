@@ -50,6 +50,7 @@ scripts/make-icons.mjs   makes all icons and page pictures from art/: npm run ic
 - **Send is never greyed out in the request form.** Pressing it marks a missing date or time. If the same request is already waiting, the form says so and the button becomes Send again.
 - **The address is optional until she agrees** and then a must (`components/AddressNeeded.tsx`): the booking asks for it, a reminder stays on every other page, and her phone opens only after it is given. A saved map location does not replace the typed address, because it knows no floor or apartment.
 - **After sending, a screen says where the request went** and lists the other cleaning ladies who fit the same date, time and languages; one press sends them the same request (`components/SentDialog.tsx`). Requests go through the app (bell, Requests page, phone notification if she turned it on), not by SMS. Search results mark those who still owe an answer. If several agree, the client cancels the extra ones.
+- **Below the matches, search lists everyone else in the city** with the reason they do not match (time or language). A request to them starts with an empty date and time, because they are not free at the one in the filters.
 - **Search filters live in the address bar**, so they survive going back, sharing and signing in.
 - **New notifications** are checked every 20 seconds while the app is open; push covers the time when it is closed.
 - **Google Maps** uses the free embedded map without an API key. It is shown only to a cleaning lady who agreed.

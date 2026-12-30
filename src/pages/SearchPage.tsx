@@ -41,7 +41,7 @@ function useFilters() {
   return { wanted, languages, set, untouched: params.size === 0 };
 }
 
-function ResultCard({ result, city, duration, waiting, onRequest }: { result: SearchResult; city: string; duration: number; waiting: boolean; onRequest: () => void }) {
+function ResultCard({ result, city, duration, waiting, reason, onRequest }: { result: SearchResult; city: string; duration: number; waiting: boolean; reason?: string; onRequest: () => void }) {
   const { t } = useTranslation();
   const lang = useLang();
   const { user } = useAuth();
@@ -60,6 +60,7 @@ function ResultCard({ result, city, duration, waiting, onRequest }: { result: Se
           <Typography variant="caption" color="text.secondary">{t('common.perHour')}</Typography>
         </Box>
       </Stack>
+      {reason && <Chip variant="outlined" label={reason} sx={{ alignSelf: 'flex-start' }} />}
       {waiting && <Chip color="warning" icon={<HourglassTopRoundedIcon />} label={t('search.waiting')} sx={{ alignSelf: 'flex-start' }} />}
       <LanguageList value={cleaner.languages} />
       {cleaner.about && <Typography dir="auto" sx={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{cleaner.about}</Typography>}
@@ -89,7 +90,7 @@ export function SearchPage() {
   const navigate = useNavigate();
   const { nameOf } = useCities();
   const { wanted, languages, set, untouched } = useFilters();
-  const [chosen, setChosen] = useState<SearchResult | null>(null);
+  const [chosen, setChosen] = useState<{ result: SearchResult; wanted: Wanted } | null>(null);
   const { data: profile } = useQuery({ queryKey: ['client-profile'], queryFn: api.clientProfile, enabled: user?.role === 'CLIENT' });
   const { data: bookings } = useQuery({ queryKey: ['bookings'], queryFn: api.bookings, enabled: user?.role === 'CLIENT' });
 
@@ -114,12 +115,28 @@ export function SearchPage() {
   if (languages.length) query.set('languages', languages.join(','));
   const { data, error, isPending, refetch } = useQuery({ queryKey: ['search', query.toString()], queryFn: () => api.search(query), enabled: !!wanted.city });
 
-  const request = (result: SearchResult) => {
+  // Everyone else in the city, for when the filters leave too few
+  const filtered = !!wanted.date || languages.length > 0;
+  const everyone = new URLSearchParams({ city: wanted.city, durationMinutes: String(wanted.duration), frequency: wanted.frequency });
+  const { data: all } = useQuery({ queryKey: ['search', everyone.toString()], queryFn: () => api.search(everyone), enabled: !!wanted.city && filtered });
+  const others = filtered && data ? (all ?? []).filter((r) => !data.some((m) => m.cleaner.id === r.cleaner.id)) : [];
+  const speaks = (r: SearchResult) => !languages.length || r.cleaner.languages.some((l) => languages.includes(l));
+
+  const request = (result: SearchResult, matches: boolean) => {
     // Registration asks for the phone only; she must see who is asking
     if (user && !user.name) return navigate(`/profile?next=${encodeURIComponent(`/search${window.location.search}`)}`);
-    if (user) return setChosen(result);
+    // She may not be free at the time in the filters, so another one is chosen in the form
+    if (user) return setChosen({ result, wanted: matches ? wanted : { ...wanted, date: '', time: '' } });
     navigate(`/register?role=CLIENT&next=${encodeURIComponent(`/search${window.location.search}`)}`);
   };
+
+  const cards = (list: SearchResult[], matches: boolean) => (
+    <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
+      {list.map((r) => <ResultCard key={r.cleaner.id} result={r} city={nameOf(wanted.city)} duration={wanted.duration} onRequest={() => request(r, matches)}
+        waiting={!!bookings?.some((b) => b.cleanerId === r.cleaner.id && b.status === 'PENDING')}
+        reason={matches ? undefined : t(speaks(r) ? 'search.notFree' : 'search.otherLanguages')} />)}
+    </Box>
+  );
 
   return (
     <>
@@ -159,12 +176,17 @@ export function SearchPage() {
               <EventRoundedIcon color="primary" /><Typography sx={{ fontWeight: 600 }}>{t('search.results', { n: data.length })}</Typography>
               <Typography color="text.secondary">{t('search.sorted')}</Typography>
             </Stack>
-            <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
-              {data.map((r) => <ResultCard key={r.cleaner.id} result={r} city={nameOf(wanted.city)} duration={wanted.duration} waiting={!!bookings?.some((b) => b.cleanerId === r.cleaner.id && b.status === 'PENDING')} onRequest={() => request(r)} />)}
-            </Box>
+            {cards(data, true)}
           </>
         )}
-      {chosen && <RequestDialog result={chosen} wanted={wanted} languages={languages} profile={profile} onClose={() => setChosen(null)} />}
+      {others.length > 0 && (
+        <Box component="section" sx={{ mt: 4 }}>
+          <Typography variant="h6" component="h2">{t('search.others', { city: nameOf(wanted.city), n: others.length })}</Typography>
+          <Typography color="text.secondary" sx={{ mb: 2 }}>{t('search.othersHint')}</Typography>
+          {cards(others, false)}
+        </Box>
+      )}
+      {chosen && <RequestDialog result={chosen.result} wanted={chosen.wanted} languages={languages} profile={profile} onClose={() => setChosen(null)} />}
     </>
   );
 }
