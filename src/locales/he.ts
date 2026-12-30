@@ -23,7 +23,7 @@ export const he = {
     workDays: 'ימים ושעות עבודה', notWorking: 'לא עובדת', contact: 'יצירת קשר', method: 'איך הכי נוח לך?', contactHours: 'באילו שעות אפשר לפנות אלייך?', about: 'כמה מילים עלייך', aboutHint: 'ניסיון, מה את אוהבת לעשות, מה חשוב לדעת',
     visible: 'להופיע בחיפוש', visibleHint: 'אפשר לכבות בכל רגע, למשל בחופשה', needLanguage: 'צריך לבחור לפחות שפה אחת', needCity: 'צריך להוסיף לפחות עיר אחת', needDay: 'צריך לסמן לפחות יום עבודה אחד', needHours: 'שעת הסיום צריכה להיות אחרי ההתחלה',
     home: 'הבית', usual: 'מתי בדרך כלל?', preferredDay: 'יום מועדף',
-    useLocation: 'המיקום הנוכחי שלי', locationSet: 'המיקום המדויק נשמר', locationFailed: 'לא הצלחנו לקבל מיקום. אפשר להקליד כתובת', addressPrivate: 'הכתובת תיחשף רק למנקה שאישרה',
+    useLocation: 'המיקום הנוכחי שלי', locationSet: 'המיקום המדויק נשמר', locationSetTypeAddress: 'המיקום נשמר. עכשיו צריך להקליד כתובת', locationFailed: 'לא הצלחנו לקבל מיקום. אפשר להקליד כתובת', addressPrivate: 'הכתובת תיחשף רק למנקה שאישרה',
     pushTitle: 'התראות לטלפון', pushOn: 'ההתראות פעילות במכשיר הזה', pushOff: 'לדעת מיד על בקשה או תשובה', pushEnable: 'הפעלה', pushDisable: 'כיבוי', pushBlocked: 'ההתראות חסומות בהגדרות הדפדפן', pushUnsupported: 'באייפון צריך קודם להוסיף את האפליקציה למסך הבית', pushServerOff: 'השרת עוד לא מוגדר לשליחת התראות לטלפון', pushFailed: 'לא הצלחנו להפעיל התראות במכשיר הזה',
   },
   city: { placeholder: 'להקליד שם עיר', add: 'להוסיף את "{{name}}"', none: 'לא נמצאה עיר כזאת', signIn: 'כדי להוסיף עיר צריך להיכנס' },
@@ -31,7 +31,7 @@ export const he = {
     title: 'חיפוש מנקה', submit: 'חיפוש', results: 'נמצאו {{n}}', sorted: 'לפי הסכום לביקור, מהנמוך לגבוה', chooseCity: 'בוחרים עיר כדי להתחיל', chooseCityHint: 'אפשר להוסיף יום ושעה כדי לראות רק מי שפנויה',
     empty: 'אין כרגע מי שמתאימה', emptyHint: 'כדאי לנסות שעה או יום אחרים, או להוריד סינון', total: 'לביקור', request: 'שליחת בקשה', days: 'ימי עבודה', cleanerCannot: 'כדי לשלוח בקשה צריך חשבון של לקוח/ה',
   },
-  request: { title: 'בקשה אל {{name}}', note: 'משהו שכדאי לדעת?', noteHint: 'גודל הדירה, קומה, חיות מחמד', send: 'שליחה', sent: 'הבקשה נשלחה. נודיע לך כשתהיה תשובה', summary: 'סך הכול לביקור', privacy: 'השם, הטלפון והכתובת יישלחו רק אם היא תאשר' },
+  request: { needDate: 'צריך לבחור תאריך', needTime: 'צריך לבחור שעה', needAddress: 'צריך להקליד רחוב, מספר בית ודירה', title: 'בקשה אל {{name}}', note: 'משהו שכדאי לדעת?', noteHint: 'גודל הדירה, קומה, חיות מחמד', send: 'שליחה', sent: 'הבקשה נשלחה. נודיע לך כשתהיה תשובה', summary: 'סך הכול לביקור', privacy: 'השם, הטלפון והכתובת יישלחו רק אם היא תאשר' },
   bookings: {
     pending: 'ממתינות', active: 'מאושרות', history: 'היסטוריה', emptyPending: 'אין בקשות ממתינות', emptyActive: 'עוד אין ניקיונות מאושרים', emptyHistory: 'ההיסטוריה ריקה', newClient: 'לקוח/ה חדש/ה',
     accept: 'מאשרת', decline: 'לא מתאים', cancelRequest: 'ביטול הבקשה', cancelVisit: 'ביטול הניקיון', confirmCancel: 'לבטל?', confirmCancelText: 'הצד השני יקבל התראה. אם זה ניקיון קבוע, כל הביקורים הבאים יבוטלו.', keep: 'להשאיר', yesCancel: 'כן, לבטל',

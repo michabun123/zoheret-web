@@ -4,7 +4,7 @@ import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, 
 import { DatePicker } from '@mui/x-date-pickers';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
@@ -46,7 +46,15 @@ export function RequestDialog({ result, wanted, profile, onClose }: { result: Se
       navigate('/bookings');
     },
   });
-  const ready = date && time && place.address.trim();
+  // Send stays active, and pressing it shows what is missing
+  const [tried, setTried] = useState(false);
+  const addressInput = useRef<HTMLInputElement>(null);
+  const missing = { date: !date, time: !time, address: !place.address.trim() };
+  const submit = () => {
+    setTried(true);
+    if (missing.address) addressInput.current?.focus();
+    if (!missing.date && !missing.time && !missing.address) send.mutate();
+  };
 
   return (
     <Dialog open onClose={onClose} fullScreen={full} fullWidth maxWidth="sm">
@@ -56,8 +64,9 @@ export function RequestDialog({ result, wanted, profile, onClose }: { result: Se
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
             <DatePicker label={t('common.date')} value={date ? dayjs(date) : null} disablePast format="DD/MM/YYYY"
               shouldDisableDate={(d) => !cleaner.workDays.some((w) => w.dayOfWeek === DAYS[d.day()])}
-              onChange={(d) => setDate(d?.isValid() ? d.format(ISO) : '')} />
-            <TimeSelect label={t('common.time')} value={time} onChange={setTime}
+              onChange={(d) => setDate(d?.isValid() ? d.format(ISO) : '')}
+              slotProps={{ textField: tried && missing.date ? { error: true, helperText: t('request.needDate') } : {} }} />
+            <TimeSelect label={t('common.time')} value={time} onChange={setTime} error={tried && missing.time ? t('request.needTime') : undefined}
               options={timeOptions(6, 21).filter((o) => !workDay || (o >= workDay.startTime && o < workDay.endTime))} />
             <TextField select label={t('common.duration')} value={duration} onChange={(e) => setDuration(Number(e.target.value))}>
               {DURATIONS.map((m) => <MenuItem key={m} value={m}>{t('common.hours', { n: m / 60 })}</MenuItem>)}
@@ -66,7 +75,8 @@ export function RequestDialog({ result, wanted, profile, onClose }: { result: Se
               {FREQUENCIES.map((f) => <MenuItem key={f} value={f}>{t(`freq.${f}`)}</MenuItem>)}
             </TextField>
           </Box>
-          <AddressField cityName={nameOf(wanted.city)} value={place} onChange={setPlace} />
+          <AddressField cityName={nameOf(wanted.city)} value={place} onChange={setPlace} required inputRef={addressInput}
+            error={tried && missing.address ? t('request.needAddress') : undefined} />
           <TextField label={t('request.note')} placeholder={t('request.noteHint')} value={note} onChange={(e) => setNote(e.target.value)} multiline minRows={2} slotProps={{ htmlInput: { maxLength: 500, dir: 'auto' } }} />
           <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'baseline', bgcolor: 'action.hover', p: 2, borderRadius: '14px' }}>
             <Typography>{t('request.summary')}</Typography>
@@ -78,7 +88,7 @@ export function RequestDialog({ result, wanted, profile, onClose }: { result: Se
       </DialogContent>
       <DialogActions sx={{ p: 2.5, pt: 1 }}>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
-        <Button variant="contained" size="large" loading={send.isPending} disabled={!ready} onClick={() => send.mutate()} endIcon={<SendRoundedIcon sx={{ transform: lang === 'he' ? 'scaleX(-1)' : undefined }} />}>{t('request.send')}</Button>
+        <Button variant="contained" size="large" loading={send.isPending} onClick={submit} endIcon={<SendRoundedIcon sx={{ transform: lang === 'he' ? 'scaleX(-1)' : undefined }} />}>{t('request.send')}</Button>
       </DialogActions>
     </Dialog>
   );

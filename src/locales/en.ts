@@ -25,7 +25,7 @@ export const en: Texts = {
     workDays: 'Working days and hours', notWorking: 'Not working', contact: 'Contact', method: 'How do you like to be contacted?', contactHours: 'When may people contact you?', about: 'A few words about you', aboutHint: 'Experience, what you enjoy doing, what people should know',
     visible: 'Show me in search', visibleHint: 'Turn this off any time, for example on holiday', needLanguage: 'Choose at least one language', needCity: 'Add at least one city', needDay: 'Choose at least one working day', needHours: 'The end must be after the start',
     home: 'Home', usual: 'When does it usually suit you?', preferredDay: 'Preferred day',
-    useLocation: 'My current location', locationSet: 'Exact location saved', locationFailed: 'Could not get your location. Please type the address', addressPrivate: 'Only a cleaning lady who agreed sees the address',
+    useLocation: 'My current location', locationSet: 'Exact location saved', locationSetTypeAddress: 'Location saved. Now type the address', locationFailed: 'Could not get your location. Please type the address', addressPrivate: 'Only a cleaning lady who agreed sees the address',
     pushTitle: 'Phone notifications', pushOn: 'Notifications are on for this device', pushOff: 'Know right away about a request or an answer', pushEnable: 'Turn on', pushDisable: 'Turn off', pushBlocked: 'Notifications are blocked in the browser settings', pushUnsupported: 'On iPhone, add the app to the Home Screen first', pushServerOff: 'The server is not set up for phone notifications yet', pushFailed: 'Could not turn on notifications on this device',
   },
   city: { placeholder: 'Type a city', add: 'Add "{{name}}"', none: 'No such city in the list', signIn: 'Sign in to add a city' },
@@ -33,7 +33,7 @@ export const en: Texts = {
     title: 'Find a cleaning lady', submit: 'Search', results: '{{n}} found', sorted: 'Lowest visit total first', chooseCity: 'Choose a city to start', chooseCityHint: 'Add a day and time to see only those who are free',
     empty: 'Nobody matches right now', emptyHint: 'Try another time or day, or remove a filter', total: 'per visit', request: 'Send request', days: 'Working days', cleanerCannot: 'You need a client account to send a request',
   },
-  request: { title: 'Request to {{name}}', note: 'Anything she should know?', noteHint: 'Apartment size, floor, pets', send: 'Send', sent: 'Request sent. We will tell you when she answers', summary: 'Total per visit', privacy: 'She sees your name, phone and address only if she agrees' },
+  request: { needDate: 'Please choose a date', needTime: 'Please choose a time', needAddress: 'Please type the street, house number and apartment', title: 'Request to {{name}}', note: 'Anything she should know?', noteHint: 'Apartment size, floor, pets', send: 'Send', sent: 'Request sent. We will tell you when she answers', summary: 'Total per visit', privacy: 'She sees your name, phone and address only if she agrees' },
   bookings: {
     pending: 'Waiting', active: 'Agreed', history: 'History', emptyPending: 'No requests are waiting', emptyActive: 'No agreed cleanings yet', emptyHistory: 'History is empty', newClient: 'New client',
     accept: 'I agree', decline: 'Not for me', cancelRequest: 'Cancel request', cancelVisit: 'Cancel cleaning', confirmCancel: 'Cancel it?', confirmCancelText: 'The other side will be notified. For a regular cleaning, all following visits are cancelled too.', keep: 'Keep it', yesCancel: 'Yes, cancel',

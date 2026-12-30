@@ -103,14 +103,14 @@ export function NumberStepper({ label, value, onChange, min, max, step, prefix }
   );
 }
 
-export function TimeSelect({ label, value, onChange, options, allowEmpty, size }: {
-  label: string; value: string; onChange: (v: string) => void; options: string[]; allowEmpty?: boolean; size?: 'small';
+export function TimeSelect({ label, value, onChange, options, allowEmpty, size, error }: {
+  label: string; value: string; onChange: (v: string) => void; options: string[]; allowEmpty?: boolean; size?: 'small'; error?: string;
 }) {
   const { t } = useTranslation();
   // A saved time outside the list (set through the API) must still be shown
   const all = value && !options.includes(value) ? [value, ...options] : options;
   return (
-    <TextField select label={label} value={value} size={size} onChange={(e) => onChange(e.target.value)}
+    <TextField select label={label} value={value} size={size} error={!!error} helperText={error} onChange={(e) => onChange(e.target.value)}
       slotProps={{ select: { displayEmpty: allowEmpty, MenuProps: { slotProps: { paper: { sx: { maxHeight: 320 } } } } }, inputLabel: { shrink: allowEmpty || undefined } }}>
       {allowEmpty && <MenuItem value="">{t('common.any')}</MenuItem>}
       {all.map((o) => <MenuItem key={o} value={o}>{o}</MenuItem>)}
