@@ -40,10 +40,10 @@ function useFilters() {
     for (const [k, v] of Object.entries(changes)) if (v) next.set(k, v); else next.delete(k);
     return next;
   }, { replace: true });
-  return { wanted, languages, set, untouched: params.size === 0 };
+  return { wanted, languages, availableOnly: !!wanted.date && params.get('show') === 'available', set, untouched: params.size === 0 };
 }
 
-function ResultCard({ result, city, duration, waiting, reason, onRequest }: { result: SearchResult; city: string; duration: number; waiting: boolean; reason?: 'notFree' | 'otherLanguages'; onRequest: () => void }) {
+function ResultCard({ result, city, duration, waiting, notFree, otherLanguages, onRequest }: { result: SearchResult; city: string; duration: number; waiting: boolean; notFree: boolean; otherLanguages: boolean; onRequest: () => void }) {
   const { t } = useTranslation();
   const lang = useLang();
   const { user } = useAuth();
@@ -64,8 +64,12 @@ function ResultCard({ result, city, duration, waiting, reason, onRequest }: { re
           <Typography variant="caption" color="text.secondary">{t('common.perHour')}</Typography>
         </Box>
       </Stack>
-      {reason === 'notFree' && <Chip color="error" icon={<EventBusyRoundedIcon />} label={t('search.notFree')} sx={{ alignSelf: 'flex-start', fontWeight: 600 }} />}
-      {reason === 'otherLanguages' && <Chip variant="outlined" label={t('search.otherLanguages')} sx={{ alignSelf: 'flex-start' }} />}
+      {(notFree || otherLanguages) && (
+        <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }}>
+          {notFree && <Chip color="error" icon={<EventBusyRoundedIcon />} label={t('search.notFree')} sx={{ fontWeight: 600 }} />}
+          {otherLanguages && <Chip variant="outlined" label={t('search.otherLanguages')} />}
+        </Stack>
+      )}
       {waiting && <Chip color="warning" icon={<HourglassTopRoundedIcon />} label={t('search.waiting')} sx={{ alignSelf: 'flex-start' }} />}
       <Stack component="ul" direction="row" aria-label={t('search.cities')} sx={{ gap: 0.75, flexWrap: 'wrap', alignItems: 'center', m: 0, p: 0, listStyle: 'none' }}>
         <PlaceRoundedIcon aria-hidden color="primary" fontSize="small" />
@@ -98,7 +102,7 @@ export function SearchPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { nameOf } = useCities();
-  const { wanted, languages, set, untouched } = useFilters();
+  const { wanted, languages, availableOnly, set, untouched } = useFilters();
   const [chosen, setChosen] = useState<{ result: SearchResult; wanted: Wanted } | null>(null);
   const { data: profile } = useQuery({ queryKey: ['client-profile'], queryFn: api.clientProfile, enabled: user?.role === 'CLIENT' });
   const { data: bookings } = useQuery({ queryKey: ['bookings'], queryFn: api.bookings, enabled: user?.role === 'CLIENT' });
@@ -125,25 +129,29 @@ export function SearchPage() {
   const { data, error, isPending, refetch } = useQuery({ queryKey: ['search', query.toString()], queryFn: () => api.search(query), enabled: !!wanted.city });
 
   // Everyone else in the city, for when the filters leave too few
-  const filtered = !!wanted.date || languages.length > 0;
   const everyone = new URLSearchParams({ city: wanted.city, durationMinutes: String(wanted.duration), frequency: wanted.frequency });
-  const { data: all } = useQuery({ queryKey: ['search', everyone.toString()], queryFn: () => api.search(everyone), enabled: !!wanted.city && filtered });
-  const others = filtered && data ? (all ?? []).filter((r) => !data.some((m) => m.cleaner.id === r.cleaner.id)) : [];
+  const { data: all } = useQuery({ queryKey: ['search', everyone.toString()], queryFn: () => api.search(everyone), enabled: !!wanted.city });
+  // Who is free is asked without the languages, so that a card can show both reasons
+  const atThatTime = new URLSearchParams(query);
+  atThatTime.delete('languages');
+  const { data: free } = useQuery({ queryKey: ['search', atThatTime.toString()], queryFn: () => api.search(atThatTime), enabled: !!wanted.city });
+  const isFree = (r: SearchResult) => !wanted.date || !!free?.some((f) => f.cleaner.id === r.cleaner.id);
+  const others = data && all && free ? all.filter((r) => !data.some((m) => m.cleaner.id === r.cleaner.id) && (!availableOnly || isFree(r))) : [];
   const speaks = (r: SearchResult) => !languages.length || r.cleaner.languages.some((l) => languages.includes(l));
 
-  const request = (result: SearchResult, matches: boolean) => {
+  const request = (result: SearchResult) => {
     // Registration asks for the phone only; she must see who is asking
     if (user && !user.name) return navigate(`/profile?next=${encodeURIComponent(`/search${window.location.search}`)}`);
-    // She may not be free at the time in the filters, so another one is chosen in the form
-    if (user) return setChosen({ result, wanted: matches ? wanted : { ...wanted, date: '', time: '' } });
+    // If she is not free at the time in the filters, another one is chosen in the form
+    if (user) return setChosen({ result, wanted: isFree(result) ? wanted : { ...wanted, date: '', time: '' } });
     navigate(`/register?role=CLIENT&next=${encodeURIComponent(`/search${window.location.search}`)}`);
   };
 
-  const cards = (list: SearchResult[], matches: boolean) => (
+  const cards = (list: SearchResult[]) => (
     <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
-      {list.map((r) => <ResultCard key={r.cleaner.id} result={r} city={nameOf(wanted.city)} duration={wanted.duration} onRequest={() => request(r, matches)}
+      {list.map((r) => <ResultCard key={r.cleaner.id} result={r} city={nameOf(wanted.city)} duration={wanted.duration} onRequest={() => request(r)}
         waiting={!!bookings?.some((b) => b.cleanerId === r.cleaner.id && b.status === 'PENDING')}
-        reason={matches ? undefined : speaks(r) ? 'notFree' : 'otherLanguages'} />)}
+        notFree={!!free && !isFree(r)} otherLanguages={!speaks(r)} />)}
     </Box>
   );
 
@@ -175,6 +183,15 @@ export function SearchPage() {
         </Stack>
       </Card>
 
+      {wanted.city && all && free && (
+        <Stack direction="row" sx={{ gap: 1.5, flexWrap: 'wrap', alignItems: 'center', mb: 2 }}>
+          <ToggleButtonGroup exclusive color="primary" size="small" value={availableOnly ? 'available' : 'all'} onChange={(_, v) => v && set({ show: v === 'available' ? v : '' })} aria-label={t('search.show')}>
+            <ToggleButton value="all" sx={{ px: 2 }}>{t('search.showAll', { n: all.length })}</ToggleButton>
+            <ToggleButton value="available" disabled={!wanted.date} sx={{ px: 2 }}>{t(wanted.date ? 'search.showAvailable' : 'search.showAvailableNoDate', { n: free.length })}</ToggleButton>
+          </ToggleButtonGroup>
+          {!wanted.date && <Typography variant="body2" color="text.secondary">{t('search.dateForAvailable')}</Typography>}
+        </Stack>
+      )}
       {!wanted.city ? <EmptyState title={t('search.chooseCity')} hint={t('search.chooseCityHint')} />
         : isPending ? <Loading />
         : error ? <LoadError error={error} retry={refetch} />
@@ -185,14 +202,14 @@ export function SearchPage() {
               <EventRoundedIcon color="primary" /><Typography sx={{ fontWeight: 600 }}>{t('search.results', { n: data.length })}</Typography>
               <Typography color="text.secondary">{t('search.sorted')}</Typography>
             </Stack>
-            {cards(data, true)}
+            {cards(data)}
           </>
         )}
       {others.length > 0 && (
         <Box component="section" sx={{ mt: 4 }}>
           <Typography variant="h6" component="h2">{t('search.others', { city: nameOf(wanted.city), n: others.length })}</Typography>
           <Typography color="text.secondary" sx={{ mb: 2 }}>{t('search.othersHint')}</Typography>
-          {cards(others, false)}
+          {cards(others)}
         </Box>
       )}
       {chosen && <RequestDialog result={chosen.result} wanted={chosen.wanted} languages={languages} profile={profile} onClose={() => setChosen(null)} />}
