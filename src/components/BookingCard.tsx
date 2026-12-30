@@ -11,7 +11,7 @@ import PlaceRoundedIcon from '@mui/icons-material/PlaceRounded';
 import ScheduleRoundedIcon from '@mui/icons-material/ScheduleRounded';
 import SmsRoundedIcon from '@mui/icons-material/SmsRounded';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
-import { Avatar, Box, Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Stack, Typography } from '@mui/material';
+import { Alert, Avatar, Box, Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Stack, Typography } from '@mui/material';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -19,6 +19,7 @@ import { api } from '../api';
 import { ago, endTime, longDate, money } from '../format';
 import { useLang } from '../i18n';
 import type { Booking, BookingStatus, Contact, ContactMethod, Location, Role } from '../types';
+import { AddressForm } from './AddressNeeded';
 import { useCities } from './cities';
 import { useToast } from './Toast';
 
@@ -86,6 +87,15 @@ export function BookingCard({ booking: b, role, highlight }: { booking: Booking;
       for (const key of ['bookings', 'calendar', 'search']) void queries.invalidateQueries({ queryKey: [key] });
     },
   });
+  const resend = useMutation({
+    mutationFn: () => api.book({
+      cleanerId: b.cleanerId, cityCode: b.cityCode, address: b.location?.address ?? '', latitude: b.location?.latitude ?? null, longitude: b.location?.longitude ?? null,
+      startDate: b.startDate, startTime: b.startTime, durationMinutes: b.durationMinutes, frequency: b.frequency, note: b.note, resend: true,
+    }),
+    onSuccess: () => toast.ok(t('request.sentTo', { name: b.cleanerName })),
+    onError: toast.fail,
+    onSettled: () => queries.invalidateQueries({ queryKey: ['bookings'] }),
+  });
   const canCancel = b.status === 'ACCEPTED' || (b.status === 'PENDING' && !cleaner);
 
   return (
@@ -103,7 +113,7 @@ export function BookingCard({ booking: b, role, highlight }: { booking: Booking;
         <Fact icon={<ScheduleRoundedIcon />}>{`${b.startTime}–${endTime(b.startTime, b.durationMinutes)}`}</Fact>
         <Fact icon={<AutorenewRoundedIcon />}>{t(`freq.${b.frequency}`)}</Fact>
         <Fact icon={<PaymentsRoundedIcon />}>{`${money(b.visitTotal, lang)} (${money(b.pricePerHour, lang)} ${t('common.perHour')}${b.transportPrice ? ` + ${money(b.transportPrice, lang)} ${t('common.transport')}` : ''})`}</Fact>
-        <Fact icon={<PlaceRoundedIcon />}>{b.location && <><bdi>{b.location.address}</bdi>, </>}<bdi>{nameOf(b.cityCode)}</bdi></Fact>
+        <Fact icon={<PlaceRoundedIcon />}>{b.location?.address && <><bdi>{b.location.address}</bdi>, </>}<bdi>{nameOf(b.cityCode)}</bdi></Fact>
         {b.note && <Fact icon={<NotesRoundedIcon />}>{b.note}</Fact>}
       </Box>
 
@@ -112,6 +122,7 @@ export function BookingCard({ booking: b, role, highlight }: { booking: Booking;
           {cleaner ? <LockRoundedIcon fontSize="small" /> : <ScheduleRoundedIcon fontSize="small" />}{t(cleaner ? 'bookings.hiddenUntil' : 'bookings.waiting')}
         </Typography>
       )}
+      {b.addressNeeded && (cleaner ? <Alert severity="info" sx={{ mt: 2.5 }}>{t('bookings.waitingAddress')}</Alert> : <AddressForm booking={b} />)}
       {b.contact && (
         <Stack spacing={1.5} sx={{ mt: 2.5 }}>
           <Typography><span dir="ltr">{b.contact.phone}</span></Typography>
@@ -128,6 +139,7 @@ export function BookingCard({ booking: b, role, highlight }: { booking: Booking;
             <Button size="large" color="inherit" disabled={answer.isPending} onClick={() => answer.mutate('decline')}>{t('bookings.decline')}</Button>
           </>
         )}
+        {!cleaner && b.status === 'PENDING' && <Button variant="outlined" loading={resend.isPending} onClick={() => resend.mutate()}>{t('request.sendAgain')}</Button>}
         {canCancel && <Button color="error" onClick={() => setConfirming(true)}>{t(b.status === 'PENDING' ? 'bookings.cancelRequest' : 'bookings.cancelVisit')}</Button>}
       </Stack>
       <Dialog open={confirming} onClose={() => setConfirming(false)}>

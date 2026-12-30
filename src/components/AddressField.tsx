@@ -7,8 +7,8 @@ import { useTranslation } from 'react-i18next';
 export interface Place { address: string; latitude: number | null; longitude: number | null }
 
 /** A typed address, optionally pinned to the phone's exact location. The pin never replaces the address: it knows no floor or apartment. */
-export function AddressField({ value, onChange, cityName, required, error, inputRef }: {
-  value: Place; onChange: (p: Place) => void; cityName?: string; required?: boolean; error?: string; inputRef?: Ref<HTMLInputElement>;
+export function AddressField({ value, onChange, cityName, required, error, hint, inputRef }: {
+  value: Place; onChange: (p: Place) => void; cityName?: string; required?: boolean; error?: string; hint?: string; inputRef?: Ref<HTMLInputElement>;
 }) {
   const { t } = useTranslation();
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
@@ -16,7 +16,7 @@ export function AddressField({ value, onChange, cityName, required, error, input
   const latest = useRef(value);
   latest.current = value;
   // Pinned before anything was typed: the address typed next describes this pin
-  const pinnedFirst = useRef(false);
+  const pinnedFirst = useRef(pinned && !value.address.trim());
   const locate = () => {
     if (!navigator.geolocation) return setState('failed');
     setState('busy');
@@ -39,7 +39,7 @@ export function AddressField({ value, onChange, cityName, required, error, input
         }}
         required={required}
         error={!!error}
-        helperText={error ?? t('profile.addressPrivate')}
+        helperText={error ?? hint ?? t('profile.addressPrivate')}
         inputRef={inputRef}
         autoComplete="street-address"
         slotProps={{ htmlInput: { maxLength: 200, dir: 'auto' } }}

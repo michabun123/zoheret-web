@@ -2,11 +2,11 @@ import LockRoundedIcon from '@mui/icons-material/LockRounded';
 import SendRoundedIcon from '@mui/icons-material/SendRounded';
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { api, type BookingInput } from '../api';
+import { api, ApiError, type BookingInput } from '../api';
 import { ISO, money, timeOptions } from '../format';
 import { useLang } from '../i18n';
 import { DAYS, FREQUENCIES, type ClientProfile, type Frequency, type Language, type SearchResult } from '../types';
@@ -37,18 +37,20 @@ export function RequestDialog({ result, wanted, languages, profile, onClose }: {
   const { cleaner, pricePerHour, transportPrice } = result;
   const workDay = cleaner.workDays.find((d) => date && d.dayOfWeek === DAYS[dayjs(date).day()]);
   const details: Omit<BookingInput, 'cleanerId'> = { cityCode: wanted.city, ...place, startDate: date, startTime: time, durationMinutes: duration, frequency, note };
+  const { data: bookings } = useQuery({ queryKey: ['bookings'], queryFn: api.bookings });
+  const waiting = !!bookings?.some((b) => b.cleanerId === cleaner.id && b.status === 'PENDING' && b.startDate === date && b.startTime === time);
   const send = useMutation({
-    mutationFn: () => api.book({ ...details, cleanerId: cleaner.id }),
-    onSuccess: () => { void queries.invalidateQueries({ queryKey: ['bookings'] }); },
+    mutationFn: (resend: boolean) => api.book({ ...details, cleanerId: cleaner.id, resend }),
+    // Also after a refusal: this device may not have loaded an earlier request yet
+    onSettled: () => { void queries.invalidateQueries({ queryKey: ['bookings'] }); },
   });
+  const refusedAsSent = send.error instanceof ApiError && send.error.code === 'DUPLICATE_REQUEST';
   // Send stays active, and pressing it shows what is missing
   const [tried, setTried] = useState(false);
-  const addressInput = useRef<HTMLInputElement>(null);
-  const missing = { date: !date, time: !time, address: !place.address.trim() };
+  const missing = { date: !date, time: !time };
   const submit = () => {
     setTried(true);
-    if (missing.address) addressInput.current?.focus();
-    if (!missing.date && !missing.time && !missing.address) send.mutate();
+    if (!missing.date && !missing.time) send.mutate(waiting);
   };
 
   if (send.isSuccess) return <SentDialog name={cleaner.name} cleanerId={cleaner.id} details={details} languages={languages} fullScreen={full} onClose={onClose} />;
@@ -72,20 +74,20 @@ export function RequestDialog({ result, wanted, languages, profile, onClose }: {
               {FREQUENCIES.map((f) => <MenuItem key={f} value={f}>{t(`freq.${f}`)}</MenuItem>)}
             </TextField>
           </Box>
-          <AddressField cityName={nameOf(wanted.city)} value={place} onChange={setPlace} required inputRef={addressInput}
-            error={tried && missing.address ? t('request.needAddress') : undefined} />
+          <AddressField cityName={nameOf(wanted.city)} value={place} onChange={setPlace} hint={t('request.addressLater')} />
           <TextField label={t('request.note')} placeholder={t('request.noteHint')} value={note} onChange={(e) => setNote(e.target.value)} multiline minRows={2} slotProps={{ htmlInput: { maxLength: 500, dir: 'auto' } }} />
           <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'baseline', bgcolor: 'action.hover', p: 2, borderRadius: '14px' }}>
             <Typography>{t('request.summary')}</Typography>
             <Typography variant="h5" component="span" color="primary">{money(Math.round((pricePerHour * duration) / 60) + transportPrice, lang)}</Typography>
           </Stack>
           <Alert icon={<LockRoundedIcon />} severity="info">{t('request.privacy')}</Alert>
-          {send.isError && <Alert severity="error">{errorText(send.error)}</Alert>}
+          {waiting && <Alert severity="info">{t('request.alreadySent')}</Alert>}
+          {send.isError && !refusedAsSent && <Alert severity="error">{errorText(send.error)}</Alert>}
         </Stack>
       </DialogContent>
       <DialogActions sx={{ p: 2.5, pt: 1 }}>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
-        <Button variant="contained" size="large" loading={send.isPending} onClick={submit} endIcon={<SendRoundedIcon sx={{ transform: lang === 'he' ? 'scaleX(-1)' : undefined }} />}>{t('request.send')}</Button>
+        <Button variant="contained" size="large" loading={send.isPending} onClick={submit} endIcon={<SendRoundedIcon sx={{ transform: lang === 'he' ? 'scaleX(-1)' : undefined }} />}>{t(waiting ? 'request.sendAgain' : 'request.send')}</Button>
       </DialogActions>
     </Dialog>
   );

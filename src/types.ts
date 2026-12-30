@@ -9,7 +9,7 @@ export type ContactMethod = (typeof CONTACT_METHODS)[number];
 export const DAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'] as const;
 export type Day = (typeof DAYS)[number];
 export type BookingStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED' | 'EXPIRED';
-export type NotificationType = 'NEW_REQUEST' | 'REQUEST_ACCEPTED' | 'REQUEST_DECLINED' | 'BOOKING_CANCELLED';
+export type NotificationType = 'NEW_REQUEST' | 'REQUEST_ACCEPTED' | 'REQUEST_DECLINED' | 'BOOKING_CANCELLED' | 'ADDRESS_ADDED';
 
 export interface User { id: string; role: Role; name: string; phone: string; whatsapp: string; uiLanguage: Uppercase<UiLang> }
 export interface Session { token: string; user: User }
@@ -75,6 +75,7 @@ export interface Booking {
   visitTotal: number;
   contact: Contact | null;
   location: Location | null;
+  addressNeeded: boolean;
   createdAt: string;
 }
 export interface AppNotification { id: string; type: NotificationType; bookingId: string; read: boolean; createdAt: string }

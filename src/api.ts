@@ -53,6 +53,8 @@ export interface SentCode { channel: 'SMS' | 'CALL'; validMinutes: number; resen
 export interface BookingInput {
   cleanerId: string; cityCode: string; address: string; latitude: number | null; longitude: number | null;
   startDate: string; startTime: string; durationMinutes: number; frequency: string; note: string;
+  /** Sends a request that is still waiting once more, with the new details. */
+  resend?: boolean;
 }
 
 export const api = {
@@ -77,6 +79,8 @@ export const api = {
   search: (params: URLSearchParams) => read<SearchResult[]>(`/cleaners?${params}`),
   bookings: () => read<Booking[]>('/bookings'),
   book: (b: BookingInput) => write<Booking>('POST', '/bookings', b),
+  setAddress: (id: string, p: { address: string; latitude: number | null; longitude: number | null }) =>
+    write<Booking>('PUT', `/bookings/${id}/address`, { address: p.address, latitude: p.latitude, longitude: p.longitude }),
   answer: (id: string, action: 'accept' | 'decline' | 'cancel') => write<Booking>('POST', `/bookings/${id}/${action}`),
   notifications: () => read<AppNotification[]>('/notifications'),
   unread: () => read<{ unread: number }>('/notifications/unread-count'),

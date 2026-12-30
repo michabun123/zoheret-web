@@ -2,6 +2,7 @@ import CancelRoundedIcon from '@mui/icons-material/CancelRounded';
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import EventBusyRoundedIcon from '@mui/icons-material/EventBusyRounded';
 import MarkEmailUnreadRoundedIcon from '@mui/icons-material/MarkEmailUnreadRounded';
+import PlaceRoundedIcon from '@mui/icons-material/PlaceRounded';
 import NotificationsRoundedIcon from '@mui/icons-material/NotificationsRounded';
 import { ButtonBase, Box, Stack, Typography, alpha } from '@mui/material';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -18,6 +19,7 @@ const LOOK = {
   REQUEST_ACCEPTED: { icon: <CheckCircleRoundedIcon />, color: 'success' },
   REQUEST_DECLINED: { icon: <CancelRoundedIcon />, color: 'warning' },
   BOOKING_CANCELLED: { icon: <EventBusyRoundedIcon />, color: 'warning' },
+  ADDRESS_ADDED: { icon: <PlaceRoundedIcon />, color: 'success' },
 } as const;
 
 export function NotificationsPage() {

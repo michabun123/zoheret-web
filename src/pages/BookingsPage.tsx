@@ -39,7 +39,9 @@ export function BookingsPage() {
   const linked = data.find((b) => b.id === id);
   const lists: Record<TabKey, Booking[]> = { pending: [], active: [], history: [] };
   data.forEach((b) => lists[tabOf(b)].push(b));
-  const tab = picked && picked.id === id ? picked.tab : linked ? tabOf(linked) : lists.pending.length || !lists.active.length ? 'pending' : 'active';
+  // What still needs an address comes first
+  lists.active.sort((a, b) => Number(b.addressNeeded) - Number(a.addressNeeded));
+  const tab = picked && picked.id === id ? picked.tab : linked ? tabOf(linked) : data.some((b) => b.addressNeeded && user.role === 'CLIENT') ? 'active' : lists.pending.length || !lists.active.length ? 'pending' : 'active';
   const key = { pending: 'emptyPending', active: 'emptyActive', history: 'emptyHistory' }[tab];
 
   return (

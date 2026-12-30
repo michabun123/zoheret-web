@@ -23,6 +23,7 @@ import { useMode } from '../theme';
 import type { UiLang } from '../types';
 import { Logo } from './Brand';
 import { Flag } from './Flag';
+import { AddressReminder } from './AddressNeeded';
 import { useToast } from './Toast';
 
 interface ScrollState { compact: boolean; canUp: boolean; canDown: boolean }
@@ -166,7 +167,7 @@ export function Layout({ children }: { children: ReactNode }) {
         ))}
       </Menu>
 
-      <Container component="main" maxWidth="lg" sx={{ pt: { xs: 2.5, md: 4 } }}>{children}</Container>
+      <Container component="main" maxWidth="lg" sx={{ pt: { xs: 2.5, md: 4 } }}><AddressReminder />{children}</Container>
 
       <Stack spacing={1} sx={{ position: 'fixed', insetInlineEnd: 16, bottom: { xs: 'calc(80px + env(safe-area-inset-bottom))', md: 24 }, zIndex: 1050 }}>
         <Zoom in={canUp} unmountOnExit>
