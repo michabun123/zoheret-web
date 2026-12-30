@@ -1,5 +1,7 @@
 import AutorenewRoundedIcon from '@mui/icons-material/AutorenewRounded';
 import HourglassTopRoundedIcon from '@mui/icons-material/HourglassTopRounded';
+import EventBusyRoundedIcon from '@mui/icons-material/EventBusyRounded';
+import PlaceRoundedIcon from '@mui/icons-material/PlaceRounded';
 import EventRoundedIcon from '@mui/icons-material/EventRounded';
 import SendRoundedIcon from '@mui/icons-material/SendRounded';
 import { Avatar, Box, Button, Card, Chip, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from '@mui/material';
@@ -41,11 +43,14 @@ function useFilters() {
   return { wanted, languages, set, untouched: params.size === 0 };
 }
 
-function ResultCard({ result, city, duration, waiting, reason, onRequest }: { result: SearchResult; city: string; duration: number; waiting: boolean; reason?: string; onRequest: () => void }) {
+function ResultCard({ result, city, duration, waiting, reason, onRequest }: { result: SearchResult; city: string; duration: number; waiting: boolean; reason?: 'notFree' | 'otherLanguages'; onRequest: () => void }) {
   const { t } = useTranslation();
   const lang = useLang();
   const { user } = useAuth();
   const { cleaner, pricePerHour, transportPrice, visitTotal } = result;
+  const { nameOf } = useCities();
+  // The chosen city comes first: the prices on the card are for it
+  const cities = cleaner.cities.map((c) => nameOf(c.cityCode)).sort((a, b) => Number(b === city) - Number(a === city) || a.localeCompare(b, lang));
   const isCleaner = user?.role === 'CLEANER';
   return (
     <Card component="article" sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 2, transition: 'box-shadow .2s, transform .2s', '&:hover': { boxShadow: '0 10px 28px rgba(0,50,100,.14)', transform: 'translateY(-2px)' } }}>
@@ -53,15 +58,19 @@ function ResultCard({ result, city, duration, waiting, reason, onRequest }: { re
         <Avatar sx={{ width: 56, height: 56, fontSize: '1.5rem', fontWeight: 600, bgcolor: 'primary.main', color: 'primary.contrastText' }}>{cleaner.name.charAt(0)}</Avatar>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography variant="h6" component="h2" noWrap><bdi>{cleaner.name}</bdi></Typography>
-          <Typography variant="body2" color="text.secondary">{city}</Typography>
         </Box>
         <Box sx={{ textAlign: 'end' }}>
           <Typography variant="h5" component="p" color="primary">{money(pricePerHour, lang)}</Typography>
           <Typography variant="caption" color="text.secondary">{t('common.perHour')}</Typography>
         </Box>
       </Stack>
-      {reason && <Chip variant="outlined" label={reason} sx={{ alignSelf: 'flex-start' }} />}
+      {reason === 'notFree' && <Chip color="error" icon={<EventBusyRoundedIcon />} label={t('search.notFree')} sx={{ alignSelf: 'flex-start', fontWeight: 600 }} />}
+      {reason === 'otherLanguages' && <Chip variant="outlined" label={t('search.otherLanguages')} sx={{ alignSelf: 'flex-start' }} />}
       {waiting && <Chip color="warning" icon={<HourglassTopRoundedIcon />} label={t('search.waiting')} sx={{ alignSelf: 'flex-start' }} />}
+      <Stack component="ul" direction="row" aria-label={t('search.cities')} sx={{ gap: 0.75, flexWrap: 'wrap', alignItems: 'center', m: 0, p: 0, listStyle: 'none' }}>
+        <PlaceRoundedIcon aria-hidden color="primary" fontSize="small" />
+        {cities.map((c) => <Chip key={c} component="li" size="small" label={c} color={c === city ? 'primary' : 'default'} variant={c === city ? 'filled' : 'outlined'} />)}
+      </Stack>
       <LanguageList value={cleaner.languages} />
       {cleaner.about && <Typography dir="auto" sx={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{cleaner.about}</Typography>}
       <Stack direction="row" sx={{ gap: 0.5, flexWrap: 'wrap' }} aria-label={t('search.days')}>
@@ -134,7 +143,7 @@ export function SearchPage() {
     <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
       {list.map((r) => <ResultCard key={r.cleaner.id} result={r} city={nameOf(wanted.city)} duration={wanted.duration} onRequest={() => request(r, matches)}
         waiting={!!bookings?.some((b) => b.cleanerId === r.cleaner.id && b.status === 'PENDING')}
-        reason={matches ? undefined : t(speaks(r) ? 'search.notFree' : 'search.otherLanguages')} />)}
+        reason={matches ? undefined : speaks(r) ? 'notFree' : 'otherLanguages'} />)}
     </Box>
   );
 
